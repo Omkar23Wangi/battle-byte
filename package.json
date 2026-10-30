@@ -5,16 +5,49 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:push": "drizzle-kit push",
+    "db:generate": "drizzle-kit generate",
+    "seed": "node drizzle/seeds/seed-coding.js",
+    "seed:mathematics": "node drizzle/seeds/seed-mathematics.js",
+    "seed:aptitude": "node drizzle/seeds/seed-aptitude.js",
+    "seed:english": "node drizzle/seeds/seed-english-grammar.js",
+    "seed:puzzles": "node drizzle/seeds/seed-puzzles.js",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.5.9",
+    "@google/generative-ai": "^0.24.1",
+    "@neondatabase/serverless": "^1.1.0",
+    "@zxing/browser": "^0.1.4",
+    "@zxing/library": "^0.20.0",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.2",
+    "framer-motion": "^12.42.0",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^1.22.0",
     "next": "16.2.9",
+    "nodemailer": "^9.0.1",
+    "qrcode.react": "^4.2.0",
+    "razorpay": "^2.9.6",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "react-hook-form": "^7.80.0",
+    "react-icons": "^5.7.0",
+    "react-is": "^19.2.8",
+    "recharts": "^3.9.0",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.6.0",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/node": "26.0.1",
+    "@types/react": "19.2.17",
     "babel-plugin-react-compiler": "1.0.0",
-    "tailwindcss": "^4"
+    "drizzle-kit": "^0.31.10",
+    "pg": "^8.22.0",
+    "tailwindcss": "^4",
+    "typescript": "6.0.3"
   }
 }

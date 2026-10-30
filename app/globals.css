@@ -1,26 +1,356 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 0 0% 0%;
+    --foreground: 210 20% 98%;
+    --card: 200 80% 4%;
+    --card-foreground: 210 20% 98%;
+    --popover: 200 80% 4%;
+    --popover-foreground: 210 20% 98%;
+    --primary: 198 81% 49%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 181 100% 33%;
+    --secondary-foreground: 210 20% 98%;
+    --muted: 195 84% 20%;
+    --muted-foreground: 215 16% 65%;
+    --accent: 181 100% 33%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 20% 98%;
+    --border: 195 84% 20%;
+    --input: 195 84% 20%;
+    --ring: 198 81% 49%;
+    --radius: 0.75rem;
+
+    /* Custom brand tokens */
+    --cyber-navy: #08485e;
+    --cyber-teal: #00a2a6;
+    --cyber-cyan: #17a6e2;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-geist), system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Universal Form Controls Glassmorphism Styling */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="date"],
+  textarea,
+  select {
+    background: rgba(8, 72, 94, 0.15) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(0, 162, 166, 0.25) !important;
+    color: #ffffff !important;
+    transition: all 0.25s ease !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus,
+  input[type="number"]:focus,
+  input[type="search"]:focus,
+  input[type="url"]:focus,
+  input[type="tel"]:focus,
+  input[type="date"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: #17a6e2 !important;
+    background: rgba(8, 72, 94, 0.28) !important;
+    box-shadow: 0 0 20px rgba(23, 166, 226, 0.35), inset 0 0 12px rgba(0, 162, 166, 0.2) !important;
+    outline: none !important;
+  }
+
+  select option {
+    background-color: #08485e;
+    color: #ffffff;
+  }
+
+  ::selection {
+    background: rgba(23, 166, 226, 0.35);
+    color: #fff;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   GLASSMORPHISM UTILITIES
+   ============================================================ */
+.glass {
+  background: rgba(8, 72, 94, 0.12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 162, 166, 0.2);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(23, 166, 226, 0.15);
+}
+
+.glass-premium {
+  background: linear-gradient(135deg,
+      rgba(8, 72, 94, 0.35) 0%,
+      rgba(0, 162, 166, 0.12) 50%,
+      rgba(0, 0, 0, 0.85) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(23, 166, 226, 0.3);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(23, 166, 226, 0.25);
+}
+
+.glass-form {
+  background: rgba(8, 72, 94, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0, 162, 166, 0.3);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(23, 166, 226, 0.2);
+}
+
+.glass-card {
+  background: linear-gradient(145deg, rgba(8, 72, 94, 0.15), rgba(0, 0, 0, 0.6));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 162, 166, 0.2);
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(23, 166, 226, 0.4);
+  box-shadow: 0 10px 30px rgba(23, 166, 226, 0.15), inset 0 1px 0 rgba(23, 166, 226, 0.2);
+}
+
+/* ============================================================
+   NEON GLOWS & ACCENTS
+   ============================================================ */
+.neon-glow-cyan {
+  box-shadow: 0 0 25px rgba(23, 166, 226, 0.4), 0 0 50px rgba(0, 162, 166, 0.15);
+}
+
+.neon-glow-teal {
+  box-shadow: 0 0 25px rgba(0, 162, 166, 0.4);
+}
+
+.neon-glow-navy {
+  box-shadow: 0 0 30px rgba(8, 72, 94, 0.6);
+}
+
+.neon-border-cyan {
+  border-color: #17a6e2;
+  box-shadow: 0 0 15px rgba(23, 166, 226, 0.3);
+}
+
+/* ============================================================
+   TEXT GRADIENTS
+   ============================================================ */
+.text-gradient-cyan {
+  background: linear-gradient(135deg, #ffffff 0%, #17a6e2 60%, #00a2a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-teal {
+  background: linear-gradient(135deg, #00a2a6 0%, #17a6e2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-purple {
+  background: linear-gradient(135deg, #17a6e2 0%, #00a2a6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+
+/* ============================================================
+   BUTTONS & CONTROLS
+   ============================================================ */
+.btn-cyber-primary {
+  background: linear-gradient(135deg, #08485e 0%, #00a2a6 50%, #17a6e2 100%);
+  color: #ffffff;
+  border: 1px solid rgba(23, 166, 226, 0.5);
+  box-shadow: 0 4px 20px rgba(0, 162, 166, 0.3);
+  transition: all 0.25s ease;
+}
+
+.btn-cyber-primary:hover {
+  box-shadow: 0 6px 28px rgba(23, 166, 226, 0.5);
+  transform: translateY(-1px);
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-ring {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.05); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(23, 166, 226, 0.08) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+.animate-slide-up { animation: slide-up 0.3s ease-out; }
+
+/* ============================================================
+   SKELETON LOADING
+   ============================================================ */
+.skeleton {
+  background: linear-gradient(90deg, rgba(8, 72, 94, 0.15) 0%, rgba(0, 162, 166, 0.25) 50%, rgba(8, 72, 94, 0.15) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+  border-radius: 0.5rem;
+}
+
+/* ============================================================
+   SCROLLBARS
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 162, 166, 0.4);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 166, 226, 0.7);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+
+/* ============================================================
+   INPUT AUTOFILL OVERRIDES
+   Chrome/Edge force a white background on autofilled inputs.
+   rgba() does NOT work here because it blends with the white
+   underneath. Must use a fully opaque solid color.
+   ============================================================ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+textarea:-webkit-autofill:active,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus,
+select:-webkit-autofill:active {
+  /* MUST be a solid opaque color — rgba blends with Chrome's white and looks light */
+  -webkit-box-shadow: 0 0 0 9999px #071820 inset !important;
+  box-shadow: 0 0 0 9999px #071820 inset !important;
+  /* Force white text */
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  border-color: rgba(0, 162, 166, 0.5) !important;
+  /* Freeze the background-color transition so Chrome's white never animates in */
+  transition: background-color 86400s ease 0s !important;
+}
+
+/* ============================================================
+   BATTLE CARD HOVER
+   ============================================================ */
+.battle-card-hover {
+  transition: all 0.25s ease;
+}
+
+.battle-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(23, 166, 226, 0.2);
+}
+
+/* ============================================================
+   TOP LOADING PROGRESS BAR
+   ============================================================ */
+.top-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0%;
+  background: linear-gradient(90deg, #08485e, #00a2a6, #17a6e2);
+  z-index: 9999;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px rgba(23, 166, 226, 0.8);
+}
+
+/* ============================================================
+   TABLE UTILITY
+   ============================================================ */
+.table-row-hover:hover {
+  background: rgba(0, 162, 166, 0.08);
+}
+
+/* ============================================================
+   GLOBAL BUTTON LOADING OVERRIDE
+   ============================================================ */
+button[data-global-loading="true"] {
+  position: relative;
+  pointer-events: none !important;
+  opacity: 0.8 !important;
+}
+
+button[data-global-loading="true"] > * {
+  visibility: hidden !important;
+}
+
+button[data-global-loading="true"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  visibility: visible !important;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

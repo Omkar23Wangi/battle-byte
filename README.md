@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# BattleByte ⚔️
+### The Competitive Gamified Learning Platform
+## Developed by Omkar M. VeershaivWangi
 
-## Getting Started
+BattleByte bridges the gap between structured cognitive skill building and online competitive esports. Architected as a high-performance Next.js 15 SaaS application, it encapsulates gamified solo progression roadmaps, real-time multiplayer duel arenas, automated performance analytics, and dynamic AI-powered custom battle generation.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Key Architectural Pillars
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 100-Level Solo Paths 
+- Master skills across **5 distinct categories** (Coding, Mathematics, puzzles etc.).
+- Locked progression mechanism forces sequential mastery.
+- Complete levels to accrue **Solo Points (+5 pts)** and maintain daily learning streaks.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Real-Time Multiplayer Duel Arenas (Chess.com Style)
+- Step into live matchmaking with random players or create private code-shared rooms to challenge friends.
+- Win-Draw-Loss statistics drive accumulation of **Warrior Points (WP)**.
+- Compete on the **Global Leaderboard** powered exclusively by Warrior Points.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### AI Custom Generation (Gemini AI)
+- Purchase tokenized premium plans (Basic, Pro, Advanced) secure through **Razorpay**.
+- Use credits to instantly prompt Google **Gemini AI** to cook customized battles on any niche topic, difficulty, or question count.
 
-## Learn More
+### Complete Administrative Command Center (Modern SaaS Dashboard)
+- Oversee user memberships, change roles, or ban members.
+- Issue refunds directly, manage global learning realms, examine feedback, and resolve dispute reports.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🛠️ Technology Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Framework**: Next.js 15 (App Router with Server Components/Actions)
+- **Styling & Motion**: Tailwind CSS & Framer Motion for high-fidelity animations
+- **Database Grid**: Neon serverless PostgreSQL, orchestrated via Drizzle ORM
+- **Authentication**: Clerk Core
+- **Mailing Core**: NodeMailer
+- **Payments Gateway**: Razorpay Checkout SDK
+- **Intelligence Model**: Google Gemini AI (`@google/generative-ai`)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---

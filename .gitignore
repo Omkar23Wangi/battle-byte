@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+dfd.html
+erd.html
+.gitignore
+seeds
+db
