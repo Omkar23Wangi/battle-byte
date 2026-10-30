@@ -42,7 +42,6 @@ export default function AboutPage() {
     return (
         <div className="max-w-4xl mx-auto space-y-20">
 
-            {/* Hero */}
             <div className="text-center space-y-4 py-8">
                 <div className="flex justify-center">
                     <img src="/bb1.png" alt="" className="w-50"/>
@@ -55,7 +54,6 @@ export default function AboutPage() {
                 </motion.div>
             </div>
 
-            {/* Mission & Vision */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="glass rounded-3xl border border-white/5 p-7">
                     <Target className="w-8 h-8 text-cyan-400 mb-4" />
@@ -69,7 +67,6 @@ export default function AboutPage() {
                 </div>
             </div>
 
-            {/* Features */}
             <div>
                 <h2 className="text-2xl font-black text-white text-center mb-8">Platform Features</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -87,7 +84,6 @@ export default function AboutPage() {
                 </div>
             </div>
 
-            {/* Roadmap */}
             <div>
                    <img src="/bb2.png" alt="" className="hidden md:block absolute z-[-5%] opacity-20 w-130 right-0 mt-8 "/>
              
@@ -109,7 +105,6 @@ export default function AboutPage() {
                 </div>
             </div>
 
-            {/* FAQ */}
             <div>
                 <h2 className="relative text-2xl font-black text-white text-center mb-8 z-50">FAQ</h2>
                 <div className="space-y-3">

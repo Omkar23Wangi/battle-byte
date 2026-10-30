@@ -5,11 +5,8 @@ import {
   getUnreadNotificationsAction, 
   markNotificationAsReadAction, 
   markAllNotificationsAsReadAction 
-} from "@/actions/notification"; // Assuming these actions exist, or call corresponding service/endpoints
+} from "@/actions/notification"; 
 
-/**
- * Handle notification alerts polling, marking read, and updates count
- */
 export function useNotifications(pollIntervalMs = 15000) {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -18,13 +15,11 @@ export function useNotifications(pollIntervalMs = 15000) {
 
   const fetchNotifications = async () => {
     try {
-      // Fetch unread notifications
       const data = await getUnreadNotificationsAction();
       setNotifications(data || []);
       setUnreadCount(data ? data.filter(n => !n.isRead).length : 0);
       setError(null);
     } catch (err) {
-      console.error("useNotifications query error:", err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -39,7 +34,6 @@ export function useNotifications(pollIntervalMs = 15000) {
       );
       setUnreadCount((count) => Math.max(0, count - 1));
     } catch (err) {
-      console.error("Failed to mark notification read:", err);
     }
   };
 
@@ -49,7 +43,6 @@ export function useNotifications(pollIntervalMs = 15000) {
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
     } catch (err) {
-      console.error("Failed to mark all notifications read:", err);
     }
   };
 

@@ -5,7 +5,6 @@ import NotFound from "@/app/not-found";
 
 export default function GlobalError({ error, reset }) {
     useEffect(() => {
-        console.error("[Global Error]", error);
     }, [error]);
 
     return (

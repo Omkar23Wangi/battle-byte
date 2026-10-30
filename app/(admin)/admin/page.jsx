@@ -12,7 +12,6 @@ import { RevenueChart, UsersGrowthChart, CategoryUsageChart, BattleCompletionCha
 import { getAdminDashboardStats } from "@/actions/admin";
 import { useLoading } from "@/context/LoadingContext";
 
-// Mock chart data (will be replaced with real DB queries in later phase)
 const revenueData = [
     { label: "Jan", revenue: 4200 }, { label: "Feb", revenue: 5800 },
     { label: "Mar", revenue: 3900 }, { label: "Apr", revenue: 7200 },
@@ -73,28 +72,23 @@ export default function AdminDashboardPage() {
         <div>
             <AdminHeader title="Admin Dashboard" subtitle="Platform analytics and management overview" />
 
-            {/* Stats Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 mb-8">
                 {topCards.map((card, i) => (
                     <StatCard key={card.title} {...card} loading={loading} delay={i * 0.04} />
                 ))}
             </div>
 
-            {/* Charts Row 1 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                 <RevenueChart data={revenueData} />
                 <UsersGrowthChart data={usersData} />
             </div>
 
-            {/* Charts Row 2 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <CategoryUsageChart data={categoryData} />
                 <BattleCompletionChart data={battleData} />
             </div>
 
-            {/* Recent Activity */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Recent Users */}
                 <div className="glass rounded-2xl border border-white/5 p-5">
                     <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
                         <Users className="w-4 h-4 text-blue-400" /> Recent Users
@@ -140,7 +134,6 @@ export default function AdminDashboardPage() {
                     </div>
                 </div>
 
-                {/* Recent Payments */}
                 <div className="glass rounded-2xl border border-white/5 p-5">
                     <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
                         <CreditCard className="w-4 h-4 text-emerald-400" /> Recent Payments
@@ -178,7 +171,6 @@ export default function AdminDashboardPage() {
                     </div>
                 </div>
 
-                {/* Recent Reports */}
                 <div className="glass rounded-2xl border border-white/5 p-5">
                     <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
                         <AlertTriangle className="w-4 h-4 text-red-400" /> Recent Reports

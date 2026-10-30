@@ -45,11 +45,9 @@ export default function MyArenaPremiumPage() {
     const [generating, setGenerating] = useState(false);
     const [autoFilling, setAutoFilling] = useState(false);
 
-    // User's generated arenas
     const [myArenas, setMyArenas] = useState([]);
     const [loadingArenas, setLoadingArenas] = useState(false);
 
-    // Battle modal state (same as Live Arena)
     const [arenaPickModal, setArenaPickModal] = useState(null);
     const [friendlyChallengeStep, setFriendlyChallengeStep] = useState("pick");
     const [qrRoomId, setQrRoomId] = useState(null);
@@ -62,7 +60,6 @@ export default function MyArenaPremiumPage() {
     const [loadingFriends, setLoadingFriends] = useState(false);
     const [isSendingInvites, setIsSendingInvites] = useState(false);
 
-    // ── QR Scanner State ──
     const [showQrScanner, setShowQrScanner] = useState(false);
     const qrScannerRef = useRef(null);
     const qrScannerInstanceRef = useRef(null);
@@ -98,7 +95,6 @@ export default function MyArenaPremiumPage() {
             const arenas = await getUserArenasAction();
             setMyArenas(arenas);
         } catch {
-            // silent
         } finally {
             setLoadingArenas(false);
         }
@@ -167,7 +163,6 @@ export default function MyArenaPremiumPage() {
         }
     };
 
-    // ── Battle Modal Handlers ──
     const openArenaPick = (arena) => {
         setArenaPickModal(arena);
         setFriendlyChallengeStep("pick");
@@ -399,7 +394,6 @@ export default function MyArenaPremiumPage() {
                 );
                 qrScannerInstanceRef.current = zxingControls;
             } catch (err) {
-                console.error("QR Scanner initialization failed:", err);
                 toast.error("Could not start camera. Please check permissions.");
             }
         };
@@ -417,7 +411,6 @@ export default function MyArenaPremiumPage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
-            {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-black text-white flex items-center gap-2">
@@ -451,9 +444,7 @@ export default function MyArenaPremiumPage() {
                 </div>
             )}
 
-            {/* Generator Form */}
             <div className={cn("glass rounded-3xl border border-white/5 p-6 md:p-8 transition-all relative", !hasQuota && "opacity-50 pointer-events-none")}>
-                {/* Auto-Fill Button */}
                 <button
                     onClick={handleAutoFill}
                     disabled={autoFilling || !hasQuota}
@@ -543,9 +534,6 @@ export default function MyArenaPremiumPage() {
                 </form>
             </div>
 
-            {/* ═══════════════════════════════════════════════════════════
-                 MY GENERATED ARENAS SECTION
-             ═══════════════════════════════════════════════════════════ */}
             <div>
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-6">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -608,7 +596,6 @@ export default function MyArenaPremiumPage() {
                                 transition={{ delay: idx * 0.06 }}
                                 className="glass border border-white/5 rounded-2xl p-5 hover:border-cyan-500/30 transition-all group relative overflow-hidden"
                             >
-                                {/* Glow */}
                                 <div className="absolute inset-0 bg-linear-to-br from-cyan-500/3 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
                                 <div className="relative">
@@ -656,9 +643,6 @@ export default function MyArenaPremiumPage() {
                 )}
             </div>
 
-            {/* ═══════════════════════════════════════════════════════════
-                 ARENA MODE SELECTION MODAL
-             ═══════════════════════════════════════════════════════════ */}
             <AnimatePresence>
                 {arenaPickModal && (
                     <motion.div
@@ -675,7 +659,6 @@ export default function MyArenaPremiumPage() {
                             transition={{ type: "spring", damping: 25, stiffness: 300 }}
                             className="bg-[#0d1117] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden"
                         >
-                            {/* Modal Header */}
                             <div className="relative bg-linear-to-r from-cyan-900/40 to-indigo-900/40 p-6 border-b border-white/5">
                                 <button onClick={closeArenaPickModal} className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all">
                                     <X className="w-4 h-4" />
@@ -691,12 +674,10 @@ export default function MyArenaPremiumPage() {
                                 </div>
                             </div>
 
-                            {/* Step: Pick Mode */}
                             {friendlyChallengeStep === "pick" && (
                                 <div className="p-6 space-y-4">
                                     <p className="text-xs text-gray-400 text-center font-semibold uppercase tracking-widest">Choose your challenge mode</p>
 
-                                    {/* Open World */}
                                     <button
                                         onClick={() => handleOpenWorld(arenaPickModal)}
                                         disabled={isOpeningWorld}
@@ -712,7 +693,6 @@ export default function MyArenaPremiumPage() {
                                         {isOpeningWorld ? <Loader2 className="w-4 h-4 text-blue-400 ml-auto animate-spin" /> : <Play className="w-4 h-4 text-blue-400 ml-auto shrink-0" />}
                                     </button>
 
-                                    {/* Friendly Challenge */}
                                     <button
                                         onClick={() => setFriendlyChallengeStep("friendly")}
                                         className="w-full flex items-center gap-4 p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-2xl hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-all group text-left"
@@ -729,7 +709,6 @@ export default function MyArenaPremiumPage() {
                                 </div>
                             )}
 
-                            {/* Step: Friendly Sub-Options */}
                             {friendlyChallengeStep === "friendly" && (
                                 <div className="p-6 space-y-4">
                                     <button onClick={() => setFriendlyChallengeStep("pick")} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors mb-2">
@@ -738,7 +717,6 @@ export default function MyArenaPremiumPage() {
                                     </button>
                                     <p className="text-xs text-gray-400 text-center font-semibold uppercase tracking-widest">Friendly Challenge — Pick Method</p>
 
-                                    {/* QR Code */}
                                     <button
                                         onClick={() => handleGenerateQrLobby(arenaPickModal)}
                                         disabled={isGeneratingQr}
@@ -759,7 +737,6 @@ export default function MyArenaPremiumPage() {
                                         </div>
                                     </button>
 
-                                    {/* Invitations */}
                                     <button
                                         onClick={handleOpenInvites}
                                         className="w-full flex items-center gap-4 p-4 bg-amber-500/5 border border-amber-500/20 rounded-2xl hover:bg-amber-500/10 hover:border-amber-500/40 transition-all group text-left"
@@ -775,7 +752,6 @@ export default function MyArenaPremiumPage() {
                                 </div>
                             )}
 
-                            {/* Step: QR Code Display */}
                             {friendlyChallengeStep === "qr" && qrRoomId && (
                                 <div className="p-6 space-y-5 text-center">
                                     <div>
@@ -812,7 +788,6 @@ export default function MyArenaPremiumPage() {
                                 </div>
                             )}
 
-                            {/* Step: Invitations — Friend List */}
                             {friendlyChallengeStep === "invites" && (
                                 <div className="p-6 space-y-4">
                                     <div className="flex items-center justify-between">
@@ -884,9 +859,6 @@ export default function MyArenaPremiumPage() {
                 )}
             </AnimatePresence>
 
-            {/* ═══════════════════════════════════════════════════════════
-                 QR SCANNER MODAL
-             ═══════════════════════════════════════════════════════════ */}
             <AnimatePresence>
             {showQrScanner && (
                 <motion.div
@@ -929,7 +901,6 @@ export default function MyArenaPremiumPage() {
                                     muted
                                     className="w-full h-full object-cover rounded-2xl"
                                 />
-                                {/* Scanner Reticle & Laser Scan Line */}
                                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-8">
                                     <div className="relative w-full h-full border-2 border-emerald-400/30 rounded-xl overflow-hidden">
                                         <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-sm" />

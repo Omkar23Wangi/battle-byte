@@ -52,7 +52,6 @@ export default function SettingsPage() {
             const prefs = await getNotificationPrefsAction();
             setNotifPrefs(prefs);
         } catch (e) {
-            console.error("Failed to load settings");
         } finally {
             stopLoading();
         }
@@ -120,7 +119,6 @@ export default function SettingsPage() {
                 try {
                     await clerkUser.setProfileImage({ file });
                 } catch (clerkErr) {
-                    console.error("Failed to update Clerk profile image:", clerkErr);
                 }
             }
 
@@ -145,7 +143,6 @@ export default function SettingsPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                {/* Tabs */}
                 <div className="md:col-span-1 space-y-1.5">
                     {TABS.map((tab) => {
                         const Icon = tab.icon;
@@ -162,7 +159,6 @@ export default function SettingsPage() {
                     })}
                 </div>
 
-                {/* Content */}
                 <div className="md:col-span-3 glass-form rounded-2xl border border-[#00a2a6]/30 p-6 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.8)]">
                     {activeTab === "profile" && (
                         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">

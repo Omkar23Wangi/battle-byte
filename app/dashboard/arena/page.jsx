@@ -50,7 +50,6 @@ import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { useLoading } from "@/context/LoadingContext";
 
-// Custom Confetti Component
 function GoldConfetti() {
     const [particles, setParticles] = useState([]);
     useEffect(() => {
@@ -167,7 +166,7 @@ export default function ArenaPage() {
                         toast.success("Restoring active battle battle session!");
                     }
                 })
-                .catch((e) => console.error("Active room check failed", e)),
+                .catch((e) => {}),
             getPublicArenasAction()
                 .then(setArenas)
                 .catch(() => toast.error("Could not download arena list"))
@@ -225,7 +224,7 @@ export default function ArenaPage() {
                     failCount++;
                     if (failCount >= 3) {
                         toast.error("Connection lost to battle room.");
-                        leaveRoomAction(roomId).catch(console.error).finally(() => {
+                        leaveRoomAction(roomId).catch(() => {}).finally(() => {
                             setRoomId(null);
                             setRoomState(null);
                             refresh();
@@ -271,11 +270,10 @@ export default function ArenaPage() {
                     }, 2500);
                 }
             } catch (err) {
-                console.error("Connection polling lost: ", err);
                 failCount++;
                 if (failCount >= 3) {
                     toast.error("Connection to battle room lost.");
-                    leaveRoomAction(roomId).catch(console.error).finally(() => {
+                    leaveRoomAction(roomId).catch(() => {}).finally(() => {
                         setRoomId(null);
                         setRoomState(null);
                         refresh();
@@ -311,7 +309,6 @@ export default function ArenaPage() {
             const activeRooms = await getActiveWaitingRoomsAction();
             setWaitingRooms(activeRooms);
         } catch (e) {
-            console.error("Error updates on rooms list", e);
         }
     };
 
@@ -526,7 +523,6 @@ export default function ArenaPage() {
                         scanFrame();
                         return;
                     } catch (nativeErr) {
-                        console.log("Native BarcodeDetector fallback to ZXing:", nativeErr);
                         if (mediaStream) {
                             mediaStream.getTracks().forEach(t => t.stop());
                             mediaStream = null;
@@ -553,7 +549,6 @@ export default function ArenaPage() {
                 qrScannerInstanceRef.current = zxingControls;
 
             } catch (err) {
-                console.error("QR Scanner initialization failed:", err);
                 toast.error("Could not start camera. Please check permissions.");
             }
         };
@@ -568,7 +563,6 @@ export default function ArenaPage() {
             stopCamera();
         };
     }, [showQrScanner]);
-
 
     const [handleHostBattle, isHosting] = useAction(async () => {
         setShowHostModal(false);
@@ -693,18 +687,14 @@ export default function ArenaPage() {
 
     return (
         <div className="space-y-8 min-h-[85vh] relative">
-            {/* Reconnection Status indicator */}
             {connStatus === "reconnecting" && (
                 <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-amber-500/90 border border-amber-600 outline outline-amber-500/20 text-white font-bold px-4 py-2 rounded-2xl text-xs shadow-2xl animate-pulse">
                     <WifiOff className="w-4 h-4" /> Reconnecting to Battle Engine...
                 </div>
             )}
 
-
-            {/* LOBBY VIEW */}
             {!roomId && (
                 <div className="space-y-6">
-                    {/* Header Stats */}
                     <div className="flex flex-col md:flex-row md:items-center justify-between bg-white/2 border border-white/5 p-6 rounded-3xl gap-4">
                         <div>
                             <div className="flex items-center gap-2.5">
@@ -723,7 +713,6 @@ export default function ArenaPage() {
                       
                     </div>
 
-                    {/* Search controls */}
                     <div className="flex flex-col sm:flex-row gap-4 bg-white/2 p-4 rounded-3xl border border-white/5">
                         <div className="flex-1 relative">
                             <Search className="absolute left-3.5 top-3.5 w-4 h-4 text-gray-500" />
@@ -766,7 +755,6 @@ export default function ArenaPage() {
                         </div>
                     </div>
 
-                    {/* Navigation tabs */}
                     <div className="border-b border-white/5 flex gap-6 select-none">
                         <button
                             onClick={() => setActiveTab("arenas")}
@@ -799,7 +787,6 @@ export default function ArenaPage() {
                         </button>
                     </div>
 
-                    {/* Tab content */}
                     <AnimatePresence mode="wait">
                         {activeTab === "arenas" ? (
                             <motion.div
@@ -879,7 +866,6 @@ export default function ArenaPage() {
                                 exit={{ opacity: 0, y: -10 }}
                                 className="space-y-5"
                             >
-                                {/* Scan QR Code button */}
                                 <div className="flex justify-end">
                                     <button
                                         id="scan-qr-btn"
@@ -966,9 +952,6 @@ export default function ArenaPage() {
                 </div>
             )}
 
-            {/* ═══════════════════════════════════════════════════════════
-                 ARENA MODE SELECTION MODAL (Open World / Friendly Challenge)
-             ═══════════════════════════════════════════════════════════ */}
             <AnimatePresence>
             {arenaPickModal && (
                 <motion.div
@@ -985,7 +968,6 @@ export default function ArenaPage() {
                         transition={{ type: 'spring', damping: 25, stiffness: 300 }}
                         className="bg-[#0d1117] border border-white/10 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden"
                     >
-                        {/* Modal Header */}
                         <div className="relative bg-linear-to-r from-cyan-900/40 to-indigo-900/40 p-6 border-b border-white/5">
                             <button onClick={closeArenaPickModal} className="absolute top-4 right-4 p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all">
                                 <X className="w-4 h-4" />
@@ -1001,12 +983,10 @@ export default function ArenaPage() {
                             </div>
                         </div>
 
-                        {/* Step: Pick Mode */}
                         {friendlyChallengeStep === 'pick' && (
                             <div className="p-6 space-y-4">
                                 <p className="text-xs text-gray-400 text-center font-semibold uppercase tracking-widest">Choose your challenge mode</p>
 
-                                {/* Open World */}
                                 <button
                                     id="open-world-btn"
                                     onClick={() => handleOpenWorld(arenaPickModal)}
@@ -1023,7 +1003,6 @@ export default function ArenaPage() {
                                     <Play className="w-4 h-4 text-blue-400 ml-auto shrink-0" />
                                 </button>
 
-                                {/* Friendly Challenge */}
                                 <button
                                     id="friendly-challenge-btn"
                                     onClick={() => setFriendlyChallengeStep('friendly')}
@@ -1041,7 +1020,6 @@ export default function ArenaPage() {
                             </div>
                         )}
 
-                        {/* Step: Friendly Sub-Options */}
                         {friendlyChallengeStep === 'friendly' && (
                             <div className="p-6 space-y-4">
                                 <button onClick={() => setFriendlyChallengeStep('pick')} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors mb-2">
@@ -1050,7 +1028,6 @@ export default function ArenaPage() {
                                 </button>
                                 <p className="text-xs text-gray-400 text-center font-semibold uppercase tracking-widest">Friendly Challenge — Pick Method</p>
 
-                                {/* QR Code */}
                                 <button
                                     id="qr-lobby-btn"
                                     onClick={() => handleGenerateQrLobby(arenaPickModal)}
@@ -1072,7 +1049,6 @@ export default function ArenaPage() {
                                     </div>
                                 </button>
 
-                                {/* Invitations */}
                                 <button
                                     id="invite-friends-btn"
                                     onClick={handleOpenInvites}
@@ -1089,7 +1065,6 @@ export default function ArenaPage() {
                             </div>
                         )}
 
-                        {/* Step: QR Code Display */}
                         {friendlyChallengeStep === 'qr' && qrRoomId && (
                             <div className="p-6 space-y-5 text-center">
                                 <div>
@@ -1126,7 +1101,6 @@ export default function ArenaPage() {
                             </div>
                         )}
 
-                        {/* Step: Invitations — Friend List */}
                         {friendlyChallengeStep === 'invites' && (
                             <div className="p-6 space-y-4">
                                 <div className="flex items-center justify-between">
@@ -1198,9 +1172,6 @@ export default function ArenaPage() {
             )}
             </AnimatePresence>
 
-            {/* ═══════════════════════════════════════════════════════════
-                 QR SCANNER MODAL
-             ═══════════════════════════════════════════════════════════ */}
             <AnimatePresence>
             {showQrScanner && (
                 <motion.div
@@ -1243,7 +1214,6 @@ export default function ArenaPage() {
                                     muted
                                     className="w-full h-full object-cover rounded-2xl"
                                 />
-                                {/* Scanner Reticle & Laser Scan Line */}
                                 <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-8">
                                     <div className="relative w-full h-full border-2 border-emerald-400/30 rounded-xl overflow-hidden">
                                         <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-sm" />
@@ -1274,12 +1244,10 @@ export default function ArenaPage() {
             )}
             </AnimatePresence>
 
-            {/* GAME ROOM: WAITING ROOM STATE */}
             {roomId && roomState && roomState.status === "waiting" && (
                 <div className="max-w-2xl mx-auto glass border border-white/5 rounded-3xl p-8 space-y-6 shadow-2xl relative">
                     <div className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-cyan-500 to-indigo-500 rounded-t-3xl" />
 
-                    {/* Lobby Metadata */}
                     <div className="text-center space-y-2">
                         <Swords className="w-12 h-12 text-cyan-500 mx-auto animate-pulse" />
                         <h2 className="text-2xl font-black text-white">Matchmaking Waiting Room</h2>
@@ -1288,7 +1256,6 @@ export default function ArenaPage() {
                         </p>
                     </div>
 
-                    {/* Players Grid */}
                     <div className="bg-[#070b13] p-5 rounded-2xl border border-white/5 space-y-3.5">
                         <h3 className="text-xs uppercase font-extrabold text-gray-400 tracking-wider">
                             Connected Combatants ({roomState.players.length} / {roomState.membersLimit})
@@ -1351,7 +1318,6 @@ export default function ArenaPage() {
                 </div>
             )}
 
-            {/* GAME ROOM: COUNTDOWN STATE */}
             {roomId && roomState && roomState.status === "countdown" && (
                 <div className="fixed inset-0 z-50 bg-[#040810] flex flex-col items-center justify-center space-y-6">
                     <div className="text-center max-w-sm space-y-2">
@@ -1376,11 +1342,8 @@ export default function ArenaPage() {
                 </div>
             )}
 
-            {/* GAME ROOM: LIVE PLAYING STATE */}
             {roomId && roomState && roomState.status === "live" && (
                 <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                    {/* ★ PER-PLAYER QUESTION INDEX (NOT global room index)
-                        Fast players advance themselves; slower players catch up at their own pace. */}
                     {(() => {
                         const myQ =
                             typeof roomState.myCurrQuestionIndex === "number"
@@ -1406,11 +1369,9 @@ export default function ArenaPage() {
 
                     return (
                     <>
-                    {/* Main Question Panel */}
                     <div className="lg:col-span-2 glass border border-white/5 p-6 sm:p-8 rounded-3xl space-y-8 min-h-[50vh] flex flex-col justify-between relative overflow-hidden">
                         <div className="absolute top-0 inset-x-0 h-1 bg-cyan-500" />
 
-                        {/* Top Question Header */}
                         <div className="space-y-4">
                             <div className="flex justify-between items-center pb-4 border-b border-white/5">
                                 <div>
@@ -1423,7 +1384,6 @@ export default function ArenaPage() {
                                 </div>
 
                                 <div className="flex items-center gap-3">
-                                    {/* Timer UI Element */}
                                     <div className="flex items-center gap-1.5 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 px-3.5 py-1.5 rounded-xl font-black text-xs">
                                         <Clock className="w-4 h-4 animate-spin" />
                                         <span>{roomState.myTimeLeft ?? roomState.timeLeft}s</span>
@@ -1431,14 +1391,12 @@ export default function ArenaPage() {
                                 </div>
                             </div>
 
-                            {/* Question Text */}
                             {question && (
                                 <div className="space-y-6">
                                     <h2 className="text-lg font-black text-white leading-relaxed">
                                         {question.question}
                                     </h2>
 
-                                    {/* Render Question Inputs depending on type */}
                                     {question.type === "MCQ" ? (
                                         <div className="grid grid-cols-1 gap-3">
                                             {(question.options || []).map((opt) => {
@@ -1481,7 +1439,6 @@ export default function ArenaPage() {
                             )}
                         </div>
 
-                        {/* Bottom Actions */}
                         <div className="border-t border-white/5 mt-8 pt-6 flex gap-4 select-none">
                             <button
                                 onClick={async () => {
@@ -1489,7 +1446,6 @@ export default function ArenaPage() {
                                         try {
                                             await forfeitMatchAction(roomId);
                                         } catch (e) {
-                                            console.error("Forfeit failed", e);
                                         }
                                     }
                                     setRoomId(null);
@@ -1511,7 +1467,6 @@ export default function ArenaPage() {
                         </div>
                     </div>
 
-                    {/* Live Standings Panel */}
                     <div className="space-y-6">
                         <div className="glass border border-white/5 p-6 rounded-3xl space-y-4">
                             <h3 className="text-xs uppercase font-extrabold text-gray-450 tracking-wider flex items-center justify-between">
@@ -1578,21 +1533,17 @@ export default function ArenaPage() {
                 </div>
             )}
 
-            {/* GAME ROOM: COMPLETED OR RESULT STATE */}
             {roomId && roomState && roomState.status === "completed" && (
                 <div className="max-w-2xl mx-auto glass border border-white/10 p-8 rounded-3xl space-y-8 text-center shadow-2xl relative overflow-hidden">
-                    {/* Confetti if player is winner */}
                     <GoldConfetti />
                     <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-yellow-500 to-amber-500" />
 
-                    {/* Victory Icon details */}
                     <div className="space-y-3">
                         <Trophy className="w-16 h-16 text-amber-500  mx-auto filter drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]" />
                         <h2 className="text-3xl font-black text-white italic">BATTLE COMPLETION</h2>
                         <p className="text-xs text-cyan-400 tracking-wide font-bold uppercase">Standings & Scores Validated</p>
                     </div>
 
-                    {/* Podium lists */}
                     <div className="bg-[#070b13] border border-white/5 p-6 rounded-2xl space-y-4">
                         <h3 className="text-xs uppercase font-extrabold text-gray-450 tracking-wider text-left border-b border-white/5 pb-2">Standings scoreboard</h3>
                         <div className="space-y-3">
@@ -1661,7 +1612,6 @@ export default function ArenaPage() {
                 </div>
             )}
 
-            {/* CREATE MULTIPLAYER LOBBY CONFIG MODAL */}
             {showHostModal && (
                 <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
                     <motion.div
@@ -1686,7 +1636,6 @@ export default function ArenaPage() {
                         </div>
 
                         <div className="space-y-4">
-                            {/* Category */}
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Realm / Category</label>
                                 <select
@@ -1704,7 +1653,6 @@ export default function ArenaPage() {
                                 </select>
                             </div>
 
-                            {/* Difficulty */}
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Difficulty Level</label>
                                 <select
@@ -1721,7 +1669,6 @@ export default function ArenaPage() {
                                 </select>
                             </div>
 
-                            {/* Size */}
                             <div className="space-y-2">
                                 <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Players Required</label>
                                 <select
@@ -1736,7 +1683,6 @@ export default function ArenaPage() {
                                 </select>
                             </div>
 
-                            {/* Friendly game toggle */}
                             <div className="flex items-center justify-between bg-white/1 border border-white/5 p-4 rounded-xl">
                                 <div>
                                     <div className="text-xs font-bold text-white">Friendly Custom Match</div>

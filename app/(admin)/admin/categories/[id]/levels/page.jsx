@@ -532,7 +532,6 @@ export default function LevelsManagementPage({ params }) {
         });
         if (res.success && res.data) data = res.data;
       } catch (aiErr) {
-        console.warn("AI autofill failed, using curated local templates:", aiErr);
       }
       if (!data || !data.questions?.length) {
         data = generateLevelData(categoryName, nextLevelNumber);
@@ -632,7 +631,6 @@ export default function LevelsManagementPage({ params }) {
       }));
       toast.success(`✨ ${categoryName} Level ${nextLevelNumber} auto-filled with ${safeQuestions.length} unique challenges!`);
     } catch (e) {
-      console.error(e);
       const fallback = generateLevelData(categoryName, nextLevelNumber);
       setForm((prev) => ({
         ...prev,
@@ -782,17 +780,14 @@ export default function LevelsManagementPage({ params }) {
     <div>
       <div className="flex justify-between">
 
-      
       <div className="flex gap-3 text-2xl font-bold mt-3">
-        <Link href={'/admin/categories'}> 
+        <Link href={'/admin/categories'}>
         <h1 className="cursor-pointer hover:text-cyan-500 hover:scale-110 transition-all duration-300">←</h1>
        </Link> <h1>{`Level Management${currentCategory ? ` — ${currentCategory.name}` : ""}`}</h1>
      </div>
      <AdminHeader/>
      </div>
       <h1> {`Create unlimited ${categoryName} levels starting from Level 101. Next available: Level ${nextLevelNumber} (${nextLevelDifficulty})`}</h1>
-       
-      
 
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-6">
         <div className="flex items-center gap-3 flex-wrap">
@@ -846,12 +841,10 @@ export default function LevelsManagementPage({ params }) {
                           : "bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/30 cursor-pointer"
                       )}
                     >
-                      
 
-                       
                       {autoFilling ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                       {autoFilling ? "Filling..." : "Auto-Fill Level"}
-                    </button> 
+                    </button>
                     <button onClick={() => setModalOpen(false)} className="p-2 hover:bg-white/5 rounded-xl text-gray-500 hover:text-white transition-all flex justify-end"><X className="w-5 h-5" /></button>
                  </div>
                 </div>

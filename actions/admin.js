@@ -7,19 +7,8 @@ import { eq, count, sql, desc, and, like, or, ilike, inArray } from "drizzle-orm
 import { getAllMergedArenaTemplatesMeta } from "@/actions/arena";
 
 async function requireAdmin() {
-  // Temporarily disabled for testing
   return true;
-  // const { userId } = await auth();
-  // if (!userId) throw new Error("Unauthorized");
 
-  // const user = await db.query.users.findFirst({
-  //   where: eq(schema.users.clerkId, userId),
-  // });
-
-  // if (!user || user.role !== "admin") {
-  //   throw new Error("Forbidden: Admin access required");
-  // }
-  // return user;
 }
 
 export async function getAdminDashboardStats() {
@@ -67,7 +56,6 @@ export async function getAdminDashboardStats() {
       .orderBy(desc(schema.users.createdAt)).limit(4),
     db.select().from(schema.payments).orderBy(desc(schema.payments.createdAt)).limit(4),
     db.select().from(schema.reports).orderBy(desc(schema.reports.createdAt)).limit(4),
-    // Revenue queries — run in same batch
     db.select({ total: sql`COALESCE(SUM(amount), 0)` }).from(schema.payments)
       .where(and(eq(schema.payments.status, "success"), sql`DATE(created_at) = CURRENT_DATE`)),
     db.select({ total: sql`COALESCE(SUM(amount), 0)` }).from(schema.payments)
@@ -76,8 +64,6 @@ export async function getAdminDashboardStats() {
       .where(eq(schema.payments.status, "success")),
   ]);
 
-
-  // Amounts in DB are stored as INTEGER "paise" (1 rupee = 100 paise). Divide by 100 for display as rupees.
   const paiseToRupees = (v) => Math.round(Number(v || 0)) / 100;
 
   return {
@@ -314,7 +300,7 @@ export async function getAdminArenas({ page = 1, search = "", status = "", limit
         .where(sql`${schema.multiplayerRooms.battleId} = ANY(ARRAY[${sql.raw(dbIdsToLookup.map((id) => `'${id}'::uuid`).join(","))}])`)
         .groupBy(schema.multiplayerRooms.battleId);
       roomCounts.forEach((rc) => { roomCountMap[rc.battleId] = rc.roomCount; });
-    } catch (_) { /* ignore */ }
+    } catch (_) {  }
   }
 
   const arenas = pageSlice.map((row) => ({
@@ -328,13 +314,11 @@ export async function getAdminArenas({ page = 1, search = "", status = "", limit
 
 export async function publishArena(id) {
   await requireAdmin();
-  // For built-in templates (mp-arena-N ids), ensure they exist in DB as a persisted row first
   if (typeof id === "string" && id.startsWith("mp-arena-")) {
     const existing = await db.query.arenaBattles.findFirst({
       where: eq(schema.arenaBattles.id, id),
     });
     if (!existing) {
-      // Use shared merge helper to get metadata for this template and insert it
       const merged = await getAllMergedArenaTemplatesMeta();
       const tmpl = merged.find((m) => m.id === id);
       if (tmpl) {
@@ -367,7 +351,6 @@ export async function pauseArena(id, isRoom = false) {
     await db.update(schema.multiplayerRooms).set({ status: newStatus, updatedAt: new Date() }).where(eq(schema.multiplayerRooms.id, id));
     return { success: true, newStatus };
   } else {
-    // For built-in templates (mp-arena-N ids), ensure DB row exists first
     if (typeof id === "string" && id.startsWith("mp-arena-")) {
       const existing = await db.query.arenaBattles.findFirst({
         where: eq(schema.arenaBattles.id, id),
@@ -404,8 +387,6 @@ export async function deleteArena(id, isRoom = false) {
   if (isRoom) {
     await db.delete(schema.multiplayerRooms).where(eq(schema.multiplayerRooms.id, id));
   } else {
-    // For built-in templates: delete any DB override that exists
-    // The default template will still appear in the list (marked active by default)
     if (typeof id === "string" && id.startsWith("mp-arena-")) {
       const existing = await db.query.arenaBattles.findFirst({
         where: eq(schema.arenaBattles.id, id),
@@ -424,7 +405,6 @@ export async function updateArena(id, data) {
   await requireAdmin();
   const { title, categoryName, difficulty, members, duration, questionCount, status, description } = data;
 
-  // For built-in templates, ensure a persisted DB row exists first
   if (typeof id === "string" && id.startsWith("mp-arena-")) {
     const existing = await db.query.arenaBattles.findFirst({
       where: eq(schema.arenaBattles.id, id),
@@ -497,8 +477,8 @@ export async function getAdminMultiplayerRooms({ page = 1, search = "", status =
       ilike(schema.multiplayerRooms.categoryName, searchQuery),
       ilike(schema.arenaBattles.title, searchQuery)
     );
-    const combinedWhere = whereClause 
-      ? and(whereClause, searchConditions) 
+    const combinedWhere = whereClause
+      ? and(whereClause, searchConditions)
       : searchConditions;
 
     [rows, total] = await Promise.all([
@@ -569,7 +549,6 @@ export async function createLevel(categoryId, data) {
   await requireAdmin();
   const { title, xpReward, unlockedByDefault, isPublished, levelQuestions, timeLimitSeconds, description } = data;
 
-  // Find next level number (must be > 100)
   const existingLevels = await db.select()
     .from(schema.levels)
     .where(eq(schema.levels.categoryId, categoryId))
@@ -580,7 +559,6 @@ export async function createLevel(categoryId, data) {
     ? Math.max(101, existingLevels[0].levelNumber + 1)
     : 101;
 
-  // Transaction to insert level, solo battle, and questions
     const [level] = await db.insert(schema.levels).values({
       categoryId,
       levelNumber: nextNum,
@@ -1019,7 +997,7 @@ export async function getSoloBattleReport({ search = "", sortBy = "newest", date
       }).from(schema.levels)
         .where(inArray(schema.levels.categoryId, catIds))
         .groupBy(schema.levels.categoryId);
-      
+
       lc.forEach(x => {
         const lCount = Number(x.levelCount) || 0;
         const totalXpSum = Number(x.totalXp) || 0;

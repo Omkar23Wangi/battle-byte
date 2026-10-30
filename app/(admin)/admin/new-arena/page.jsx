@@ -293,7 +293,6 @@ export default function NewArenaPage() {
                     autofillData = res.data;
                 }
             } catch (aiErr) {
-                console.warn("AI autofill failed, using local templates:", aiErr);
             }
             if (!autofillData) {
                 autofillData = getLocalAutofill(form.category, form.difficulty);
@@ -433,14 +432,12 @@ export default function NewArenaPage() {
             <AdminHeader title="New Arena" subtitle="Generate AI-powered public battle arenas" />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left: Config Form */}
                 <div className="lg:col-span-1 space-y-5">
                     <div className="glass rounded-2xl border border-white/5 p-6 space-y-4 relative">
                         <div className="flex justify-between items-center">
                             <h3 className="text-sm font-bold text-white flex items-center gap-2">
                                 <Swords className="w-4 h-4 text-cyan-400" /> Battle Configuration
                             </h3>
-                            {/* Auto-Fill Button — enabled only when a category is selected */}
                             <button
                                 onClick={handleAutoFill}
                                 disabled={!isCategorySelected || autoFilling}
@@ -553,7 +550,6 @@ export default function NewArenaPage() {
                     </div>
                 </div>
 
-                {/* Right: Preview Panel */}
                 <div className="lg:col-span-2">
                     <AnimatePresence mode="wait">
                         {generatedQuestions.length === 0 ? (
@@ -566,7 +562,6 @@ export default function NewArenaPage() {
                             </motion.div>
                         ) : (
                             <motion.div key="questions" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-                                {/* Action Bar */}
                                 <div className="flex items-center justify-between glass p-4 rounded-2xl border border-white/5">
                                     <div className="text-sm text-gray-300 font-medium">
                                         <span className="text-cyan-400 font-bold">{generatedQuestions.length}</span> questions generated
@@ -597,7 +592,6 @@ export default function NewArenaPage() {
                                     </div>
                                 </div>
 
-                                {/* Questions List */}
                                 <div className="space-y-3 max-h-150 overflow-y-auto pr-1">
                                     {generatedQuestions.map((q, idx) => (
                                         <motion.div

@@ -6,13 +6,9 @@ import { sendEmail } from "@/lib/mailer";
 import { NOTIFICATION_TYPES } from "@/constants";
 
 export const NotificationService = {
-  /**
-   * Send notification to a user, with optional email fallback
-   */
   async notify(userId, { type, title, message, referenceId = null }) {
     if (!userId || !type || !title || !message) throw new Error("Incomplete notification payload");
 
-    // 1. Write notification record to database
     const notification = await NotificationRepo.create({
       userId,
       type,
@@ -21,13 +17,11 @@ export const NotificationService = {
       referenceId,
     });
 
-    // 2. Fetch user preferences to check if email fallback is desired
     const user = await db.query.users.findFirst({
       where: eq(schema.users.id, userId),
     });
 
     if (user && user.emailNotifications) {
-      // Determine preference category checks
       let hasNotificationToggled = true;
       if (type === NOTIFICATION_TYPES.FRIEND_REQUEST && !user.friendNotifications) {
         hasNotificationToggled = false;
@@ -49,7 +43,7 @@ export const NotificationService = {
             <hr />
             <small>You are receiving this because your email notifications are enabled. Adjust these settings anytime in your profile dashboard.</small>
           `,
-        }).catch(err => console.error("Email notification dispatch failed:", err));
+        }).catch(err => {});
       }
     }
 

@@ -22,7 +22,7 @@ export async function POST(req) {
     if (!razorpay) return NextResponse.json({ error: "Payment gateway not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.local" }, { status: 500 });
 
     const order = await razorpay.orders.create({
-      amount: amount * 100, // paise
+      amount: amount * 100, 
       currency: "INR",
       receipt: `bb_${planId}_${user.id.slice(0, 8)}_${Date.now()}`,
       notes: { userId: user.id, planId },
@@ -43,7 +43,6 @@ export async function POST(req) {
       razorpayKeyId: process.env.RAZORPAY_KEY_ID,
     });
   } catch (err) {
-    console.error("Create order error:", err);
     return NextResponse.json({ error: err.message || "Failed to create order" }, { status: 500 });
   }
 }

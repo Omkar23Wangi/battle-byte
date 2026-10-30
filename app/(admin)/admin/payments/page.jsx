@@ -59,7 +59,6 @@ export default function AdminPaymentsPage() {
 
     return (
         <div className="space-y-6">
-            {/* Header */}
             <div>
                 <h1 className="text-2xl font-black text-white flex items-center gap-2">
                     <CreditCard className="w-6 h-6 text-cyan-500" /> Payments & Billing
@@ -67,7 +66,6 @@ export default function AdminPaymentsPage() {
                 <p className="text-sm text-white/50">Manage transactions, monitor revenue, and issue refunds.</p>
             </div>
 
-            {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="bg-white/2 border border-white/10 rounded-2xl p-5 flex items-center gap-4">
                     <div className="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center shrink-0">
@@ -98,7 +96,6 @@ export default function AdminPaymentsPage() {
                 </div>
             </div>
 
-            {/* Transactions Table */}
             <div className="bg-white/2 border border-white/10 rounded-2xl overflow-hidden">
                 <div className="p-4 border-b border-white/10 flex items-center justify-between">
                     <h2 className="font-bold text-white">Recent Transactions</h2>

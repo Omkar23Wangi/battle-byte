@@ -95,7 +95,6 @@ export default function FriendsPage() {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Report Modal */}
             {reportModal && (
                 <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
                     <div className="max-w-sm w-full glass rounded-3xl border border-white/10 p-6 space-y-4 shadow-2xl">
@@ -118,9 +117,7 @@ export default function FriendsPage() {
                 </div>
             )}
 
-            {/* Left: Search + Incoming Requests */}
             <div className="space-y-6">
-                {/* Search */}
                 <div className="glass rounded-2xl border border-white/5 p-5">
                     <h2 className="font-black text-white text-sm mb-4 flex items-center gap-2"><Search className="w-4 h-4 text-cyan-400" />Find Warriors</h2>
                     <div className="flex gap-2">
@@ -149,7 +146,6 @@ export default function FriendsPage() {
                     )}
                 </div>
 
-                {/* Incoming Requests */}
                 <div className="glass rounded-2xl border border-white/5 p-5">
                     <h2 className="font-black text-white text-sm mb-4 flex items-center gap-2">
                         <Mail className="w-4 h-4 text-amber-400" />Incoming Requests <span className="ml-auto text-xs text-amber-400 font-bold">{requests.length}</span>
@@ -176,7 +172,6 @@ export default function FriendsPage() {
                 </div>
             </div>
 
-            {/* Right: Friends List */}
             <div className="lg:col-span-2">
                 <h2 className="font-black text-white text-lg mb-5 flex items-center gap-2">
                     <Users className="w-5 h-5 text-cyan-400" />My Friends <span className="text-gray-500 text-sm font-normal">({friends.length})</span>

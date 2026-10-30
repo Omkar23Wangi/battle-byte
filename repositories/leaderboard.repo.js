@@ -3,9 +3,6 @@ import { schema } from "@/lib/db";
 import { eq, desc, asc } from "drizzle-orm";
 
 export const LeaderboardRepo = {
-  /**
-   * Get global leaderboard ordered by warrior points
-   */
   async getGlobal({ limit = 50, sortBy = "warriorPoints" } = {}) {
     const orderCol = sortBy === "points" ? schema.leaderboard.totalPoints : schema.leaderboard.warriorPoints;
     return db.select({
@@ -26,16 +23,10 @@ export const LeaderboardRepo = {
     .limit(limit);
   },
 
-  /**
-   * Get rank of a specific user
-   */
   async getUserRank(userId) {
     return db.query.leaderboard.findFirst({ where: eq(schema.leaderboard.userId, userId) });
   },
 
-  /**
-   * Update a user's leaderboard stats
-   */
   async upsertStats(userId, { totalPoints, warriorPoints, gamesWon, gamesPlayed }) {
     const existing = await db.query.leaderboard.findFirst({ where: eq(schema.leaderboard.userId, userId) });
     if (existing) {

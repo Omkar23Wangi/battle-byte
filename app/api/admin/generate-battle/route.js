@@ -205,7 +205,6 @@ export async function POST(req) {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      console.warn("GEMINI_API_KEY not set — returning fallback questions");
       return NextResponse.json({ questions: buildFallbackQuestions(formData, formData?.questionCount || 10) });
     }
 
@@ -231,11 +230,9 @@ export async function POST(req) {
           if (match) jsonText = match[1];
 
           data = JSON.parse(jsonText.trim());
-          console.log(`[generate-battle] Success with model: ${modelName}`);
           break;
         } catch (modelErr) {
           lastError = modelErr;
-          console.warn(`[generate-battle] Model ${modelName} failed:`, modelErr.message);
         }
       }
 
@@ -313,16 +310,13 @@ export async function POST(req) {
         return NextResponse.json({ questions: normalizedQuestions });
       }
 
-      console.warn("[generate-battle] All Gemini models failed, using fallback. Last error:", lastError?.message);
       return NextResponse.json({ questions: buildFallbackQuestions(formData, formData?.questionCount || 10) });
 
     } catch (geminiErr) {
-      console.error("[generate-battle] Gemini outer error:", geminiErr.message);
       return NextResponse.json({ questions: buildFallbackQuestions(formData, formData?.questionCount || 10) });
     }
 
   } catch (err) {
-    console.error("[generate-battle] Fatal error:", err);
     return NextResponse.json({ questions: buildFallbackQuestions(null, 10) });
   }
 }

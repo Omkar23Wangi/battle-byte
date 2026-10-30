@@ -46,7 +46,6 @@ export default function AdminSidebar() {
             </div>
          
 
-            {/* Navigation */}
             <nav className="flex-1 overflow-y-auto p-2 space-y-1 mt-2 scrollbar-thin">
                 {navItems.map((item) => {
                     const isActive = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
@@ -81,7 +80,6 @@ export default function AdminSidebar() {
                 })}
             </nav>
 
-            {/* Logout */}
             <div className="p-2 border-t border-[#00a2a6]/15">
                 <button
                     onClick={handleLogout}
@@ -99,7 +97,6 @@ export default function AdminSidebar() {
 
     return (
         <>
-            {/* Desktop Sidebar */}
             <motion.aside
                 animate={{ width: collapsed ? 60 : 220 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -109,7 +106,6 @@ export default function AdminSidebar() {
                 
             </motion.aside>
 
-            {/* Mobile Toggle Button */}
             <button
                 onClick={() => setMobileOpen(true)}
                 className="lg:hidden fixed top-4 left-4 z-50 glass p-2.5 rounded-xl border border-[#00a2a6]/30 text-gray-200"
@@ -117,7 +113,6 @@ export default function AdminSidebar() {
                 <Menu className="w-5 h-5 text-[#17a6e2]" />
             </button>
 
-            {/* Mobile Drawer */}
             <AnimatePresence>
                 {mobileOpen && (
                     <>
@@ -140,7 +135,6 @@ export default function AdminSidebar() {
                 )}
             </AnimatePresence>
 
-            {/* Spacer for desktop */}
             <motion.div
                 animate={{ width: collapsed ? 60 : 220 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}

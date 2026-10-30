@@ -25,7 +25,6 @@ export default function PaymentsPage() {
     useEffect(() => {
         startLoading();
         loadData();
-        // Load Razorpay script
         const script = document.createElement("script");
         script.src = "https://checkout.razorpay.com/v1/checkout.js";
         script.async = true;
@@ -51,7 +50,6 @@ export default function PaymentsPage() {
     const handlePurchase = async (plan) => {
         setProcessingId(plan.id);
         try {
-            // 1. Create order
             const res = await fetch("/api/user/create-order", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -61,7 +59,6 @@ export default function PaymentsPage() {
 
             if (!res.ok) throw new Error(data.error);
 
-            // 2. Open Razorpay
             const options = {
                 key: data.razorpayKeyId,
                 amount: plan.price * 100,

@@ -5,9 +5,6 @@ import { eq } from "drizzle-orm";
 import { errorResponse } from "@/utils/response";
 import { HTTP_STATUS } from "@/constants";
 
-/**
- * Next.js API Route wrapper to enforce user.role === 'admin'
- */
 export function withAdmin(handler) {
   return async (request, context) => {
     const { userId: clerkId } = await auth();

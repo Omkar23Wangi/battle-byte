@@ -33,7 +33,6 @@ export default function DataTable({
 
     return (
         <div className="glass rounded-2xl border border-white/5 overflow-hidden">
-            {/* Table Controls */}
             {(onSearch !== undefined || filters) && (
                 <div className="p-4 border-b border-white/5 flex flex-col sm:flex-row gap-3">
                     {onSearch !== undefined && (
@@ -52,7 +51,6 @@ export default function DataTable({
                 </div>
             )}
 
-            {/* Table */}
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
@@ -120,7 +118,6 @@ export default function DataTable({
                 </table>
             </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
                 <div className="flex items-center justify-between px-4 py-3 border-t border-white/5">
                     <p className="text-xs text-gray-500">Page {currentPage} of {totalPages}</p>

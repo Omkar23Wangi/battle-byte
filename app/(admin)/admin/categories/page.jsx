@@ -76,7 +76,6 @@ export default function CategoriesPage() {
                 </motion.button>
             </div>
 
-            {/* Categories Grid */}
             {loading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {Array.from({ length: 6 }).map((_, i) => (
@@ -128,7 +127,6 @@ export default function CategoriesPage() {
                 </div>
             )}
 
-            {/* Category Modal */}
             <AnimatePresence>
                 {modalOpen && (
                     <div className="fixed inset-0 z-100 flex items-center justify-center">

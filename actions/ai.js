@@ -7,7 +7,7 @@ import { eq, and, gt, desc } from "drizzle-orm";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
-const MODEL_NAME = "gemini-1.5-flash"; // Recommended model for fast JSON tasks
+const MODEL_NAME = "gemini-1.5-flash"; 
 
 export async function generateAIBattleAction({
   categoryName,
@@ -19,7 +19,6 @@ export async function generateAIBattleAction({
 }) {
   const user = await requireUser();
 
-  // 1. Rate Limiting Check: Max 10 requests per user per hour
   const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
   const recentGenerations = await db.query.battleGenerationHistory.findMany({
     where: and(
@@ -32,7 +31,6 @@ export async function generateAIBattleAction({
     throw new Error("Rate limit exceeded. You can only generate up to 10 arenas per hour.");
   }
 
-  // 2. Premium Quota Check
   let dbUser = await db.query.users.findFirst({
     where: eq(schema.users.id, user.id),
   });
@@ -45,12 +43,10 @@ export async function generateAIBattleAction({
     }
   }
 
-  // 3. Resolve Category
   let categoryRecord = await db.query.categories.findFirst({
     where: eq(schema.categories.name, categoryName)
   });
 
-  // If category doesn't exist, create it dynamically
   if (!categoryRecord) {
     const slug = categoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const [insertedCat] = await db.insert(schema.categories).values({
@@ -117,7 +113,6 @@ OUTPUT REQUIREMENTS:
 }
 `;
 
-  // 5. Generate and Validate (with recursive retry up to 3 times)
   const MAX_RETRIES = 3;
   let attempt = 0;
   let parsedContent = null;
@@ -131,7 +126,6 @@ OUTPUT REQUIREMENTS:
       const result = await model.generateContent(prompt);
       rawResponseText = result.response.text();
 
-      // Clean markdown if accidentally included
       let jsonText = rawResponseText.trim();
       const match = jsonText.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
       if (match) {
@@ -141,7 +135,6 @@ OUTPUT REQUIREMENTS:
 
       const json = JSON.parse(jsonText);
 
-      // Simple Validation
       if (!json.battleTitle || !Array.isArray(json.questions) || json.questions.length === 0) {
         throw new Error("Invalid format: Missing battleTitle or questions array.");
       }
@@ -156,10 +149,8 @@ OUTPUT REQUIREMENTS:
     } catch (e) {
       lastError = e;
       if (e.message?.includes("403") || e.status === 403 || e.message?.includes("404") || e.status === 404) {
-        console.warn("Gemini API Key is invalid, restricted, or model not found. Breaking retry loop to use fallback.");
         break; // break out of retry loop to use fallback
       }
-      console.warn("AI Generation attempt " + attempt + " failed: " + e.message);
     }
   }
 
@@ -173,7 +164,6 @@ OUTPUT REQUIREMENTS:
   }).returning();
 
   if (!parsedContent) {
-    console.warn("AI generation failed. Using realistic fallback data.");
     
     // Some realistic fallback questions to make it look authentic even when API fails
     const mockDb = {
@@ -475,14 +465,12 @@ export async function generateAutoFillDataAction({ formType, category = "Coding"
                (q.options || []).filter(o => !o || o.trim() === "").length > 0;
       });
       if (hasGenericQuestions) {
-        console.warn("AI returned generic placeholder questions - using curated fallbacks");
         parsed.questions = buildCuratedQuestions(category, 3, difficulty);
       }
     }
 
     return { success: true, data: parsed };
   } catch (error) {
-    console.error("Auto-fill generation failed, using curated fallback:", error.message);
     if (formType === "arena") {
       return {
         success: true,
@@ -520,5 +508,4 @@ export async function generateAutoFillDataAction({ formType, category = "Coding"
     return { success: false, data: null };
   }
 }
-
 

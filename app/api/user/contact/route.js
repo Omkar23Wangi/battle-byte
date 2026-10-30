@@ -5,7 +5,6 @@ import { schema } from "@/lib/db";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/mailer";
 
-
 export async function POST(request) {
   try {
     const { userId: clerkId } = await auth();
@@ -56,12 +55,10 @@ export async function POST(request) {
         `
       });
     } catch (mailErr) {
-      console.error("[EMAIL] Contact confirmation failed:", mailErr.message);
     }
 
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error("[CONTACT API ERROR]", err);
     return NextResponse.json({ error: "Internal server error." }, { status: 500 });
   }
 }

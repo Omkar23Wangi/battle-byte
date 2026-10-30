@@ -6,9 +6,6 @@ import { eq } from "drizzle-orm";
 const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export const AIService = {
-  /**
-   * Generates a custom Battle structure from Gemini 1.5-flash with a 3-retry validation loop
-   */
   async generateBattle({ userId, categoryName, difficulty, questionCount }) {
     if (!userId || !categoryName || !difficulty) throw new Error("Missing parameters for custom AI generation");
 
@@ -70,7 +67,6 @@ export const AIService = {
         break;
       } catch (err) {
         retryCount++;
-        console.warn(`Gemini parsing retry count ${retryCount} failed:`, err);
         if (retryCount >= maxRetries) {
           const totalLatency = Date.now() - startTime;
           await db.update(schema.aiRequests)

@@ -3,9 +3,6 @@
 import { useState, useEffect } from "react";
 import { useDebounce } from "./useDebounce";
 
-/**
- * Debounced lookup hook for searching resources
- */
 export function useSearch(searchFn, delay = 400) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);

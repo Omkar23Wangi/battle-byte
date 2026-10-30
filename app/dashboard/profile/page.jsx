@@ -52,7 +52,6 @@ export default function ProfilePage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-8">
-            {/* Hero Card */}
             <div className="glass rounded-3xl border border-cyan-500/20 p-8 flex flex-col sm:flex-row items-center gap-6 shadow-xl shadow-cyan-500/5 relative overflow-hidden">
                 <div className="absolute inset-0 bg-linear-to-br from-cyan-500/5 to-transparent pointer-events-none" />
                 <div className="w-20 h-20 rounded-3xl bg-linear-to-br from-cyan-600 to-indigo-600 flex items-center justify-center font-black text-3xl text-white shadow-2xl shadow-cyan-500/30 shrink-0 overflow-hidden">
@@ -78,7 +77,6 @@ export default function ProfilePage() {
                 </div>
             </div>
 
-            {/* Stats Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[
                     { label: "Points", value: state?.points || 0, icon: Zap, color: "cyan" },
@@ -97,7 +95,6 @@ export default function ProfilePage() {
                 })}
             </div>
 
-            {/* Achievements */}
             <div>
                 <div className="flex items-center justify-between mb-5">
                     <h2 className="text-lg font-black text-white flex items-center gap-2">

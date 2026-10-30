@@ -35,7 +35,6 @@ async function loadTemplateQuestions(room) {
         return parsed;
       }
     } catch (_) {
-      /* ignore */
     }
   }
 
@@ -129,8 +128,6 @@ export async function GET(req) {
 
     const now = new Date();
     if (activePlayer && room.status !== "completed" && room.status !== "cancelled") {
-      // Throttle lastActive writes: only update if > 10s since last ping
-      // This eliminates 95% of write-lock contention during 700ms polling.
       const secsSinceLastActive = Math.floor(
         (now.getTime() - new Date(activePlayer.lastActive || 0).getTime()) / 1000
       );
@@ -176,7 +173,6 @@ export async function GET(req) {
 
     let countdownTransitioned = false;
 
-    // Countdown → live (3s)
     if (roomStatus === "countdown" && timerStartedAt) {
       const elapsed = Math.floor((now.getTime() - new Date(timerStartedAt).getTime()) / 1000);
       if (elapsed >= COUNTDOWN_SECONDS) {
@@ -208,28 +204,22 @@ export async function GET(req) {
       }
     }
 
-    // CRITICAL FIX: Always reload players from DB right before per-player
-    // timeout logic so we never operate on stale rows (race-safety).
     if (countdownTransitioned || roomStatus === "live") {
       players = await db
         .select()
         .from(schema.multiplayerPlayers)
         .where(eq(schema.multiplayerPlayers.roomId, roomId));
 
-      // Keep activePlayer reference in sync with refreshed players list
       if (activePlayer) {
         activePlayer = players.find((p) => p.userId === user.id) || activePlayer;
       }
     }
 
-    // Per-player question timeouts (strictly per-player, never cross-advances)
     if (roomStatus === "live") {
       let timeoutApplied = false;
       for (const p of players) {
         if (p.status === "finished" || p.status === "disconnected") continue;
 
-        // Extra safety: never trust a currQuestionIndex that exceeds answers length.
-        // If a player has 0 answers but index > 0, clamp it back BEFORE any timeout check.
         const pAnswers = Array.isArray(p.answers) ? p.answers : [];
         const safeIndex = Math.max(0, Math.min(getPlayerCurrentIndex(p), pAnswers.length));
 
@@ -345,7 +335,6 @@ export async function GET(req) {
         }
       }
     } else {
-      // Spectators see the leading player's progress
       const maxIdx = sortedPlayers.reduce(
         (max, p) => Math.max(max, p.currQuestionIndex ?? 0),
         0
@@ -374,7 +363,6 @@ export async function GET(req) {
       userId: user.id,
     });
   } catch (err) {
-    console.error("Multiplayer Poll Error:", err);
     return NextResponse.json({ error: err.message || "Failed to poll" }, { status: 500 });
   }
 }

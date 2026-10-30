@@ -2,9 +2,6 @@
 
 import { useState, useEffect } from "react";
 
-/**
- * Standard debounce hook
- */
 export function useDebounce(value, delay = 500) {
   const [debouncedValue, setDebouncedValue] = useState(value);
 

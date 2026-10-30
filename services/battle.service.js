@@ -6,29 +6,22 @@ import { UserService } from "./user.service";
 import { NotificationRepo } from "@/repositories/notification.repo";
 
 export const BattleService = {
-  /**
-   * Record a Solo Battle attempt, update category progress, grant points
-   */
   async recordSoloAttempt(userId, { levelId, score, maxScore, timeSpentSeconds, outcome }) {
     if (!userId || !levelId) throw new Error("User ID and Level ID are required");
 
-    // Fetch Level to identify the category
     const level = await db.query.levels.findFirst({
       where: eq(schema.levels.id, levelId),
     });
     if (!level) throw new Error("Level not found");
 
-    // Start database transaction
     return await db.transaction(async (tx) => {
-      // 1. Insert battle attempt
       const [attempt] = await tx.insert(schema.battleAttempts).values({
         userId,
         pointsGained: score,
-        wpsGained: 0, // no warrior points for solo battles
+        wpsGained: 0, 
         outcome,
       }).returning();
 
-      // 2. Insert into PointsHistory
       if (score > 0) {
         await tx.insert(schema.pointsHistory).values({
           userId,
@@ -38,7 +31,6 @@ export const BattleService = {
         });
       }
 
-      // 3. Upsert user progress (total cumulative points)
       const existingProgress = await tx.query.userProgress.findFirst({
         where: eq(schema.userProgress.userId, userId),
       });
@@ -58,7 +50,6 @@ export const BattleService = {
         });
       }
 
-      // 4. Update category-specific progress
       const existsCategoryProg = await tx.query.categoryProgress.findFirst({
         where: and(
           eq(schema.categoryProgress.userId, userId),
@@ -85,7 +76,6 @@ export const BattleService = {
           })
           .where(eq(schema.categoryProgress.id, existsCategoryProg.id));
       } else {
-        // Count total levels in category
         const levelsCount = await tx.select({ count: count() })
           .from(schema.levels)
           .where(eq(schema.levels.categoryId, level.categoryId));
@@ -101,14 +91,11 @@ export const BattleService = {
         });
       }
 
-      // 5. Update user daily streak (outside txn handles its own errors silently/gracefully)
       try {
         await UserService.updateDailyStreak(userId);
       } catch (err) {
-        console.error("Failed to update streak:", err);
       }
 
-      // 6. Archive to general battle history
       await tx.insert(schema.battleHistory).values({
         userId,
         battleType: "solo",
@@ -123,16 +110,12 @@ export const BattleService = {
     });
   },
 
-  /**
-   * Record Arena PVP Attempt, grant Warrior Points (WP) based on placement
-   */
   async recordArenaAttempt(userId, { arenaBattleId, placement, totalPlayers, score, maxScore, timeSpentSeconds, outcome }) {
     if (!userId || !arenaBattleId) throw new Error("User ID and Arena Battle ID are required");
 
     const wps = calculateArenaWarriorPoints(placement, totalPlayers);
 
     return await db.transaction(async (tx) => {
-      // 1. Insert attempt
       const [attempt] = await tx.insert(schema.battleAttempts).values({
         userId,
         arenaBattleId,
@@ -141,7 +124,6 @@ export const BattleService = {
         outcome,
       }).returning();
 
-      // 2. Insert into points history
       if (score > 0) {
         await tx.insert(schema.pointsHistory).values({
           userId,
@@ -151,7 +133,6 @@ export const BattleService = {
         });
       }
 
-      // 3. Insert into warrior points history
       if (wps !== 0) {
         await tx.insert(schema.warriorPointsHistory).values({
           userId,
@@ -161,7 +142,6 @@ export const BattleService = {
         });
       }
 
-      // 4. Update user progress (XP and Warrior Points totals)
       const progress = await tx.query.userProgress.findFirst({
         where: eq(schema.userProgress.userId, userId),
       });
@@ -182,7 +162,6 @@ export const BattleService = {
         });
       }
 
-      // 5. Update Leaderboard entry
       const leaderboardVal = await tx.query.leaderboard.findFirst({
         where: eq(schema.leaderboard.userId, userId),
       });
@@ -207,11 +186,10 @@ export const BattleService = {
           warriorPoints: wps,
           gamesPlayed: playedInc,
           gamesWon: wonInc,
-          rank: 0, // dynamic rank is computed query-time
+          rank: 0, 
         });
       }
 
-      // 6. Archive to general battle history
       await tx.insert(schema.battleHistory).values({
         userId,
         battleType: "arena",
@@ -227,11 +205,7 @@ export const BattleService = {
     });
   },
 
-  /**
-   * Recalculate and update rank positions on the leaderboard
-   */
   async updateLeaderboardRanks() {
-    // Standard SQL window function for rank calculations
     await db.execute(sql`
       WITH Ranked AS (
         SELECT id, ROW_NUMBER() OVER (ORDER BY warrior_points DESC, total_points DESC) as calculated_rank

@@ -37,7 +37,6 @@ async function loadRoomQuestions(room) {
       return parsed;
     }
   } catch (_) {
-    /* ignore */
   }
   return [];
 }
@@ -246,11 +245,9 @@ export async function generateQuestionsFor(categoryName, difficulty, count) {
 
 import { auth } from "@clerk/nextjs/server";
 
-// Fetch active rooms waiting for players (excluding full/expired rooms)
 export async function getActiveWaitingRoomsAction() {
   const { userId: clerkId } = await auth();
   
-  // Fast: look up internal user ID only (not full requireUser)
   let internalUserId = null;
   if (clerkId) {
     const userRow = await db
@@ -262,7 +259,6 @@ export async function getActiveWaitingRoomsAction() {
   }
 
   try {
-    // Determine active rooms condition
     const invitedRoomIds = [];
     if (internalUserId) {
       const userInvitations = await db
@@ -297,7 +293,6 @@ export async function getActiveWaitingRoomsAction() {
       .where(
         and(
           eq(schema.multiplayerRooms.status, "waiting"),
-          // auto expired older than 3 minutes
           gt(schema.multiplayerRooms.createdAt, new Date(Date.now() - 3 * 60 * 1000)),
           activeRoomsCondition
         )
@@ -335,12 +330,10 @@ export async function getActiveWaitingRoomsAction() {
 
     return parsedRooms;
   } catch (err) {
-    console.error("Failed to query waiting rooms:", err);
     return [];
   }
 }
 
-// 1. Host or Start Matchmaking (Creates a room)
 export async function startMatchmakingAction(data) {
   const user = await requireUser();
   const {
@@ -354,7 +347,6 @@ export async function startMatchmakingAction(data) {
     title,
   } = data;
 
-  // 1. Check if user is already in an active room
   const activeParticipation = await db
     .select({
       roomId: schema.multiplayerRooms.id,
@@ -379,8 +371,6 @@ export async function startMatchmakingAction(data) {
   const nowMs = Date.now();
   for (const part of activeParticipation) {
     const isStale = nowMs - new Date(part.createdAt).getTime() > 10 * 60 * 1000;
-    // If the existing room type (friendly vs open) differs from what is being requested,
-    // cancel the old room so a new one with the correct visibility is created.
     const isMismatch = !!part.isFriendly !== !!isFriendly;
     if (isStale || (isMismatch && part.status === "waiting")) {
       await db
@@ -397,12 +387,10 @@ export async function startMatchmakingAction(data) {
   let questionCount = templateQuestions.length || 5;
   let resolvedBattleId = null;
 
-  // Fast path: reuse cached battle row for built-in templates
   if (templateQuestions.length > 0) {
     resolvedBattleId = getCachedTemplateBattleId(tplKey) || null;
   }
 
-  // DB lookup only for real UUID battle ids when client didn't send questions
   if (templateQuestions.length === 0 && battleId && UUID_RE.test(battleId)) {
     const template = await db.query.arenaBattles.findFirst({
       where: eq(schema.arenaBattles.id, battleId),
@@ -1031,7 +1019,6 @@ export async function getActiveUserRoomAction() {
     }
     return null;
   } catch (err) {
-    console.error("Error fetching active room participation:", err);
     return null;
   }
 }
@@ -1051,7 +1038,6 @@ export async function sendArenaInvitationsAction(roomId, friendIds) {
     await db.insert(schema.arenaRequests).values(invites);
     return { success: true };
   } catch (err) {
-    console.error("Failed to send invitations:", err);
     return { success: false, error: err.message };
   }
 }

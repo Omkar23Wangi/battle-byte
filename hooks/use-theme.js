@@ -7,7 +7,6 @@ export function useTheme() {
 
   useEffect(() => {
     const root = window.document.documentElement;
-    // For now we lock it to dark since it's a gaming theme, but support toggling structure
     root.classList.remove("light", "dark");
     root.classList.add(theme);
   }, [theme]);

@@ -37,7 +37,6 @@ export function LoadingProvider({ children }) {
         activeCountRef.current += 1;
         setIsLoading(true);
 
-        // Safety fallback: auto-clear after 8 seconds if navigation/fetch gets canceled or hangs
         if (safetyTimerRef.current) clearTimeout(safetyTimerRef.current);
         safetyTimerRef.current = setTimeout(() => {
             activeCountRef.current = 0;

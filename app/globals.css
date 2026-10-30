@@ -23,7 +23,6 @@
     --ring: 198 81% 49%;
     --radius: 0.75rem;
 
-    /* Custom brand tokens */
     --cyber-navy: #08485e;
     --cyber-teal: #00a2a6;
     --cyber-cyan: #17a6e2;
@@ -40,7 +39,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Universal Form Controls Glassmorphism Styling */
   input[type="text"],
   input[type="email"],
   input[type="password"],
@@ -87,9 +85,6 @@
   }
 }
 
-/* ============================================================
-   GLASSMORPHISM UTILITIES
-   ============================================================ */
 .glass {
   background: rgba(8, 72, 94, 0.12);
   backdrop-filter: blur(16px);
@@ -130,9 +125,6 @@
   box-shadow: 0 10px 30px rgba(23, 166, 226, 0.15), inset 0 1px 0 rgba(23, 166, 226, 0.2);
 }
 
-/* ============================================================
-   NEON GLOWS & ACCENTS
-   ============================================================ */
 .neon-glow-cyan {
   box-shadow: 0 0 25px rgba(23, 166, 226, 0.4), 0 0 50px rgba(0, 162, 166, 0.15);
 }
@@ -150,9 +142,6 @@
   box-shadow: 0 0 15px rgba(23, 166, 226, 0.3);
 }
 
-/* ============================================================
-   TEXT GRADIENTS
-   ============================================================ */
 .text-gradient-cyan {
   background: linear-gradient(135deg, #ffffff 0%, #17a6e2 60%, #00a2a6 100%);
   -webkit-background-clip: text;
@@ -174,10 +163,6 @@
   background-clip: text;
 }
 
-
-/* ============================================================
-   BUTTONS & CONTROLS
-   ============================================================ */
 .btn-cyber-primary {
   background: linear-gradient(135deg, #08485e 0%, #00a2a6 50%, #17a6e2 100%);
   color: #ffffff;
@@ -191,9 +176,6 @@
   transform: translateY(-1px);
 }
 
-/* ============================================================
-   ANIMATIONS
-   ============================================================ */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
@@ -222,9 +204,6 @@
 }
 .animate-slide-up { animation: slide-up 0.3s ease-out; }
 
-/* ============================================================
-   SKELETON LOADING
-   ============================================================ */
 .skeleton {
   background: linear-gradient(90deg, rgba(8, 72, 94, 0.15) 0%, rgba(0, 162, 166, 0.25) 50%, rgba(8, 72, 94, 0.15) 100%);
   background-size: 200% 100%;
@@ -232,9 +211,6 @@
   border-radius: 0.5rem;
 }
 
-/* ============================================================
-   SCROLLBARS
-   ============================================================ */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -258,12 +234,6 @@
   height: 3px;
 }
 
-/* ============================================================
-   INPUT AUTOFILL OVERRIDES
-   Chrome/Edge force a white background on autofilled inputs.
-   rgba() does NOT work here because it blends with the white
-   underneath. Must use a fully opaque solid color.
-   ============================================================ */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -276,21 +246,18 @@ select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus,
 select:-webkit-autofill:active {
-  /* MUST be a solid opaque color — rgba blends with Chrome's white and looks light */
+
   -webkit-box-shadow: 0 0 0 9999px #071820 inset !important;
   box-shadow: 0 0 0 9999px #071820 inset !important;
-  /* Force white text */
+
   -webkit-text-fill-color: #ffffff !important;
   color: #ffffff !important;
   caret-color: #ffffff !important;
   border-color: rgba(0, 162, 166, 0.5) !important;
-  /* Freeze the background-color transition so Chrome's white never animates in */
+
   transition: background-color 86400s ease 0s !important;
 }
 
-/* ============================================================
-   BATTLE CARD HOVER
-   ============================================================ */
 .battle-card-hover {
   transition: all 0.25s ease;
 }
@@ -300,9 +267,6 @@ select:-webkit-autofill:active {
   box-shadow: 0 12px 40px rgba(23, 166, 226, 0.2);
 }
 
-/* ============================================================
-   TOP LOADING PROGRESS BAR
-   ============================================================ */
 .top-loading-bar {
   position: fixed;
   top: 0;
@@ -315,16 +279,10 @@ select:-webkit-autofill:active {
   box-shadow: 0 0 10px rgba(23, 166, 226, 0.8);
 }
 
-/* ============================================================
-   TABLE UTILITY
-   ============================================================ */
 .table-row-hover:hover {
   background: rgba(0, 162, 166, 0.08);
 }
 
-/* ============================================================
-   GLOBAL BUTTON LOADING OVERRIDE
-   ============================================================ */
 button[data-global-loading="true"] {
   position: relative;
   pointer-events: none !important;

@@ -13,8 +13,6 @@ export async function POST(req) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get the DB user (any authenticated user can access admin panel via localStorage guard)
-    // No role check here — the admin layout already gates access
     let dbUser = await db.query.users.findFirst({
       where: eq(schema.users.clerkId, clerkId),
     });
@@ -26,7 +24,6 @@ export async function POST(req) {
       return NextResponse.json({ error: "Title is required" }, { status: 400 });
     }
 
-    // Insert new arena battle
     const [inserted] = await db.insert(schema.arenaBattles).values({
       title,
       description: description || "",
@@ -46,7 +43,6 @@ export async function POST(req) {
 
     return NextResponse.json({ success: true, arena: inserted });
   } catch (err) {
-    console.error("Arena Publish Error:", err);
     return NextResponse.json({ error: err.message || "Failed to publish arena" }, { status: 500 });
   }
 }

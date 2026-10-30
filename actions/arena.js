@@ -5,11 +5,9 @@ import { db } from "@/lib/db";
 import { schema } from "@/lib/db";
 import { eq, and, desc, sql, count, plus, inArray, leftJoin } from "drizzle-orm";
 
-// ─── In-Memory TTL Cache for Public Arenas ───────────────────────────────────
-// Avoids re-parsing 300 DB JSON rows on every page load.
 let _publicArenasCache = null;
 let _publicArenasCacheTime = 0;
-const PUBLIC_ARENAS_TTL_MS = 30_000; // 30 seconds
+const PUBLIC_ARENAS_TTL_MS = 30_000; 
 
 const DEFAULT_ARENAS = [
   {
@@ -372,7 +370,6 @@ const DEFAULT_ARENAS = [
     visibility: "public",
     status: "active",
   },
-  // ================ PUZZLES CATEGORY (10) ================
   {
     id: "mp-arena-31",
     title: "Riddles 1v1 Challenge",
@@ -493,7 +490,6 @@ const DEFAULT_ARENAS = [
     visibility: "public",
     status: "active",
   },
-  // ================ ENGLISH GRAMMAR CATEGORY (10) ================
   {
     id: "mp-arena-41",
     title: "Grammar Basics Duel",
@@ -614,7 +610,6 @@ const DEFAULT_ARENAS = [
     visibility: "public",
     status: "active",
   },
-  // ================ APTITUDE CATEGORY (10) ================
   {
     id: "mp-arena-51",
     title: "Ratio & Proportion Duel",
@@ -927,19 +922,14 @@ const AUGMENTED_DEFAULT_ARENAS = DEFAULT_ARENAS.map((a) => ({
   questions: getDefaultQuestionsFor(a.categoryName, a.difficulty, a.questionCount),
 }));
 
-// Fetch public arenas (published by admin / status is active)
-// ALWAYS returns at least the 60 built-in DEFAULT_ARENAS entries
-// with actual seeded DB questions merged in when present.
 export async function getPublicArenasAction() {
   await requireUser();
 
-  // Serve from in-memory cache if still fresh
   const now = Date.now();
   if (_publicArenasCache && now - _publicArenasCacheTime < PUBLIC_ARENAS_TTL_MS) {
     return _publicArenasCache;
   }
 
-  // Start with the 60 built-in templates as guaranteed base
   const merged = new Map();
   for (const a of AUGMENTED_DEFAULT_ARENAS) {
     merged.set(a.title.toLowerCase(), { ...a });
@@ -1014,7 +1004,6 @@ export async function getPublicArenasAction() {
       merged.set(key, entry);
     }
   } catch (err) {
-    console.error("getPublicArenasAction DB query failed, using built-ins only:", err.message);
   }
 
   const result = Array.from(merged.values());
@@ -1086,7 +1075,6 @@ export async function getAllMergedArenaTemplatesMeta() {
       merged.set(key, entry);
     }
   } catch (err) {
-    console.error("[getAllMergedArenaTemplatesMeta] DB merge failed, using built-ins only:", err.message);
   }
 
   return Array.from(merged.values());
@@ -1131,7 +1119,6 @@ export async function getUserArenasAction() {
       createdAt: r.createdAt,
     }));
   } catch (err) {
-    console.error("getUserArenasAction failed:", err.message);
     return [];
   }
 }

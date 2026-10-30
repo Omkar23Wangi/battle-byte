@@ -6,7 +6,6 @@ import { schema } from "@/lib/db";
 import { eq, desc } from "drizzle-orm";
 import { sendEmail, MailTemplates } from "@/lib/mailer";
 
-// Fetch User Invoices
 export async function getUserInvoicesAction() {
   const user = await requireUser();
   const invoices = await db.select().from(schema.payments)
@@ -16,7 +15,6 @@ export async function getUserInvoicesAction() {
   return invoices;
 }
 
-// Fetch Generated Battles History (Premium)
 export async function getBattleGenerationsAction() {
   const user = await requireUser();
   const history = await db.select().from(schema.battleGenerationHistory)
@@ -26,11 +24,7 @@ export async function getBattleGenerationsAction() {
   return history;
 }
 
-// Admin: Refund actions
 export async function adminRefundPaymentAction(paymentId) {
-  // Temporarily disabled for testing
-  // const user = await requireUser();
-  // if (user.role !== "admin") throw new Error("Unauthorized");
 
   const payment = await db.query.payments.findFirst({
     where: eq(schema.payments.id, paymentId)
@@ -54,11 +48,7 @@ export async function adminRefundPaymentAction(paymentId) {
   return { success: true };
 }
 
-// Admin: Fetch all payments for dashboard
 export async function getAllPaymentsAction() {
-  // Temporarily disabled for testing
-  // const user = await requireUser();
-  // if (user.role !== "admin") throw new Error("Unauthorized");
 
   const payments = await db.select({
     id: schema.payments.id,

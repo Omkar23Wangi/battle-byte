@@ -1,12 +1,11 @@
 import { pgTable, uuid, varchar, text, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 
-// 1. Users
 export const users = pgTable("users", {
   id: uuid("id").defaultRandom().primaryKey(),
   clerkId: varchar("clerk_id", { length: 255 }).unique().notNull(),
   email: varchar("email", { length: 255 }).notNull(),
-  role: varchar("role", { length: 50 }).default("user").notNull(), // admin or user
+  role: varchar("role", { length: 50 }).default("user").notNull(), 
   currentPlan: varchar("current_plan", { length: 50 }).default("free").notNull(),
   battleQuota: integer("battle_quota").default(0).notNull(),
   planExpiryDate: timestamp("plan_expiry_date"),
@@ -20,7 +19,6 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 2. Profiles
 export const profiles = pgTable("profiles", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).unique().notNull(),
@@ -32,19 +30,17 @@ export const profiles = pgTable("profiles", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 3. Categories
 export const categories = pgTable("categories", {
   id: uuid("id").defaultRandom().primaryKey(),
   name: varchar("name", { length: 255 }).unique().notNull(),
   slug: varchar("slug", { length: 255 }).unique().notNull(),
   description: text("description"),
-  icon: varchar("icon", { length: 100 }), // Lucide icon identifier
+  icon: varchar("icon", { length: 100 }), 
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 4. Levels
 export const levels = pgTable("levels", {
   id: uuid("id").defaultRandom().primaryKey(),
   categoryId: uuid("category_id").references(() => categories.id, { onDelete: "cascade" }).notNull(),
@@ -57,7 +53,6 @@ export const levels = pgTable("levels", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 5. Solo Battles
 export const soloBattles = pgTable("solo_battles", {
   id: uuid("id").defaultRandom().primaryKey(),
   levelId: uuid("level_id").references(() => levels.id, { onDelete: "cascade" }).notNull(),
@@ -68,44 +63,39 @@ export const soloBattles = pgTable("solo_battles", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 6. Arena Battles
 export const arenaBattles = pgTable("arena_battles", {
   id: uuid("id").defaultRandom().primaryKey(),
-  // Player-vs-player fields (nullable for admin-published arenas)
   challengerId: uuid("challenger_id").references(() => users.id, { onDelete: "cascade" }),
   opponentId: uuid("opponent_id").references(() => users.id, { onDelete: "cascade" }),
   winnerId: uuid("winner_id").references(() => users.id),
-  // Admin-managed public battle fields
   title: varchar("title", { length: 255 }),
   description: text("description"),
   categoryName: varchar("category_name", { length: 100 }),
   difficulty: varchar("difficulty", { length: 50 }).default("medium"),
-  type: varchar("type", { length: 50 }).default("public"), // public, private, friendly
+  type: varchar("type", { length: 50 }).default("public"), 
   members: integer("members").default(2),
-  duration: integer("duration").default(120), // seconds
+  duration: integer("duration").default(120), 
   questionCount: integer("question_count").default(5),
   visibility: varchar("visibility", { length: 50 }).default("public"),
-  questions: text("questions"), // JSON stringified
+  questions: text("questions"), 
   createdById: uuid("created_by_id").references(() => users.id, { onDelete: "set null" }),
-  status: varchar("status", { length: 50 }).default("active").notNull(), // pending, active, completed, cancelled
+  status: varchar("status", { length: 50 }).default("active").notNull(), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 7. Battle Questions
 export const battleQuestions = pgTable("battle_questions", {
   id: uuid("id").defaultRandom().primaryKey(),
   soloBattleId: uuid("solo_battle_id").references(() => soloBattles.id, { onDelete: "set null" }),
   arenaBattleId: uuid("arena_battle_id").references(() => arenaBattles.id, { onDelete: "set null" }),
-  questionType: varchar("question_type", { length: 100 }).notNull(), // MCQ, typing, arrange, match, code, puzzle, etc.
-  questionData: jsonb("question_data").notNull(), // JSON structure with parameters
+  questionType: varchar("question_type", { length: 100 }).notNull(), 
+  questionData: jsonb("question_data").notNull(), 
   points: integer("points").default(5).notNull(),
   difficulty: varchar("difficulty", { length: 50 }).default("medium").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 8. Battle Answers
 export const battleAnswers = pgTable("battle_answers", {
   id: uuid("id").defaultRandom().primaryKey(),
   questionId: uuid("question_id").references(() => battleQuestions.id, { onDelete: "cascade" }).notNull(),
@@ -115,18 +105,16 @@ export const battleAnswers = pgTable("battle_answers", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 9. Battle Attempts
 export const battleAttempts = pgTable("battle_attempts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  battleId: uuid("battle_id").notNull(), // References solo_battles.id or arena_battles.id depending on attemptType
-  attemptType: varchar("attempt_type", { length: 50 }).notNull(), // solo, arena
-  status: varchar("status", { length: 50 }).default("started").notNull(), // started, completed
+  battleId: uuid("battle_id").notNull(), 
+  attemptType: varchar("attempt_type", { length: 50 }).notNull(), 
+  status: varchar("status", { length: 50 }).default("started").notNull(), 
   startedAt: timestamp("started_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
 });
 
-// 10. Battle Results
 export const battleResults = pgTable("battle_results", {
   id: uuid("id").defaultRandom().primaryKey(),
   attemptId: uuid("attempt_id").references(() => battleAttempts.id, { onDelete: "cascade" }).notNull(),
@@ -134,40 +122,36 @@ export const battleResults = pgTable("battle_results", {
   score: integer("score").default(0).notNull(),
   timeSpentSeconds: integer("time_spent_seconds"),
   xpGained: integer("xp_gained").default(0).notNull(),
-  wpsGained: integer("wps_gained").default(0).notNull(), // Warrior Points
-  outcome: varchar("outcome", { length: 50 }), // win, loss, draw
+  wpsGained: integer("wps_gained").default(0).notNull(), 
+  outcome: varchar("outcome", { length: 50 }), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 11. Arena Requests
 export const arenaRequests = pgTable("arena_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   roomId: uuid("room_id").references(() => multiplayerRooms.id, { onDelete: "cascade" }),
   senderId: uuid("sender_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   receiverId: uuid("receiver_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, accepted, declined
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 12. Friends
 export const friends = pgTable("friends", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   friendId: uuid("friend_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  status: varchar("status", { length: 50 }).default("active").notNull(), // active, blocked
+  status: varchar("status", { length: 50 }).default("active").notNull(), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 13. Friend Requests
 export const friendRequests = pgTable("friend_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   senderId: uuid("sender_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   receiverId: uuid("receiver_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, accepted, declined
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 14. Payments
 export const payments = pgTable("payments", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -177,7 +161,7 @@ export const payments = pgTable("payments", {
   amount: integer("amount").notNull(),
   gst: integer("gst").default(0).notNull(),
   currency: varchar("currency", { length: 10 }).default("INR").notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, success, failed
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   planId: varchar("plan_id", { length: 100 }).notNull(),
   invoiceNumber: varchar("invoice_number", { length: 100 }),
   purchaseDate: timestamp("purchase_date"),
@@ -185,7 +169,6 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 15. Leaderboard
 export const leaderboard = pgTable("leaderboard", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -196,7 +179,6 @@ export const leaderboard = pgTable("leaderboard", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 16. Feedback
 export const feedback = pgTable("feedback", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
@@ -205,19 +187,17 @@ export const feedback = pgTable("feedback", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 17. Reports
 export const reports = pgTable("reports", {
   id: uuid("id").defaultRandom().primaryKey(),
   reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   reportedUserId: uuid("reported_user_id").references(() => users.id, { onDelete: "set null" }),
-  itemType: varchar("item_type", { length: 100 }), // battle, chat, bug
+  itemType: varchar("item_type", { length: 100 }), 
   itemId: uuid("item_id"),
   reason: text("reason").notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, resolved
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 18. User Progress
 export const userProgress = pgTable("user_progress", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -229,7 +209,6 @@ export const userProgress = pgTable("user_progress", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 19. Daily Streak
 export const dailyStreak = pgTable("daily_streak", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).unique().notNull(),
@@ -240,38 +219,34 @@ export const dailyStreak = pgTable("daily_streak", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 20. Points History
 export const pointsHistory = pgTable("points_history", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   amount: integer("amount").notNull(),
-  source: varchar("source", { length: 50 }).notNull(), // solo_battle, achievement, streak_bonus
+  source: varchar("source", { length: 50 }).notNull(), 
   referenceId: uuid("reference_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 21. Warrior Points History
 export const warriorPointsHistory = pgTable("warrior_points_history", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   amount: integer("amount").notNull(),
-  source: varchar("source", { length: 50 }).notNull(), // arena_win, arena_tie
+  source: varchar("source", { length: 50 }).notNull(), 
   referenceId: uuid("reference_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 22. Battle Generation History
 export const battleGenerationHistory = pgTable("battle_generation_history", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   prompt: text("prompt").notNull(),
   responseData: jsonb("response_data"),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, success, failed
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   battleId: uuid("battle_id").references(() => arenaBattles.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 23. Generated Battles
 export const generatedBattles = pgTable("generated_battles", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -282,11 +257,10 @@ export const generatedBattles = pgTable("generated_battles", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 24. Notifications
 export const notifications = pgTable("notifications", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  type: varchar("type", { length: 50 }).notNull(), // friend_req, arena_req, sys, achievement
+  type: varchar("type", { length: 50 }).notNull(), 
   title: varchar("title", { length: 255 }).notNull(),
   message: text("message").notNull(),
   isRead: boolean("is_read").default(false).notNull(),
@@ -294,7 +268,6 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 25. Admin Logs
 export const adminLogs = pgTable("admin_logs", {
   id: uuid("id").defaultRandom().primaryKey(),
   adminId: uuid("admin_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -305,24 +278,22 @@ export const adminLogs = pgTable("admin_logs", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 26. Multiplayer Rooms
 export const multiplayerRooms = pgTable("multiplayer_rooms", {
   id: uuid("id").defaultRandom().primaryKey(),
   battleId: uuid("battle_id").references(() => arenaBattles.id, { onDelete: "cascade" }),
   categoryName: varchar("category_name", { length: 100 }).notNull(),
   difficulty: varchar("difficulty", { length: 50 }).default("medium").notNull(),
-  status: varchar("status", { length: 50 }).default("waiting").notNull(), // waiting, countdown, live, completed, cancelled
+  status: varchar("status", { length: 50 }).default("waiting").notNull(), 
   currQuestionIndex: integer("curr_question_index").default(-1).notNull(),
   timerStartedAt: timestamp("timer_started_at"),
   membersLimit: integer("members_limit").default(2).notNull(),
-  durationLimit: integer("duration_limit").default(120).notNull(), // seconds
+  durationLimit: integer("duration_limit").default(120).notNull(), 
   questionCount: integer("question_count").default(5).notNull(),
   isFriendly: boolean("is_friendly").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 27. Multiplayer Players
 export const multiplayerPlayers = pgTable("multiplayer_players", {
   id: uuid("id").defaultRandom().primaryKey(),
   roomId: uuid("room_id").references(() => multiplayerRooms.id, { onDelete: "cascade" }).notNull(),
@@ -337,30 +308,27 @@ export const multiplayerPlayers = pgTable("multiplayer_players", {
   joinedAt: timestamp("joined_at").defaultNow().notNull(),
 });
 
-// 28. Achievements
 export const achievements = pgTable("achievements", {
   id: uuid("id").defaultRandom().primaryKey(),
   slug: varchar("slug", { length: 100 }).unique().notNull(),
   title: varchar("title", { length: 255 }).notNull(),
   description: text("description").notNull(),
   icon: varchar("icon", { length: 100 }).notNull(),
-  category: varchar("category", { length: 100 }).notNull(), // battle, streak, social, premium
-  threshold: integer("threshold").default(1).notNull(), // how many actions needed
+  category: varchar("category", { length: 100 }).notNull(), 
+  threshold: integer("threshold").default(1).notNull(), 
   xpReward: integer("xp_reward").default(0).notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 29. User Achievements
 export const userAchievements = pgTable("user_achievements", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   achievementId: uuid("achievement_id").references(() => achievements.id, { onDelete: "cascade" }).notNull(),
   unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
-  progress: integer("progress").default(0).notNull(), // current progress toward threshold
+  progress: integer("progress").default(0).notNull(), 
 });
 
-// 30. User Settings
 export const userSettings = pgTable("user_settings", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).unique().notNull(),
@@ -374,7 +342,6 @@ export const userSettings = pgTable("user_settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 31. Contact Messages
 export const contactMessages = pgTable("contact_messages", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
@@ -382,12 +349,11 @@ export const contactMessages = pgTable("contact_messages", {
   email: varchar("email", { length: 255 }).notNull(),
   subject: varchar("subject", { length: 500 }),
   message: text("message").notNull(),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, read, replied
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   ipAddress: varchar("ip_address", { length: 50 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 32. AI Requests
 export const aiRequests = pgTable("ai_requests", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -395,12 +361,11 @@ export const aiRequests = pgTable("ai_requests", {
   prompt: text("prompt").notNull(),
   tokensUsed: integer("tokens_used"),
   latencyMs: integer("latency_ms"),
-  status: varchar("status", { length: 50 }).default("pending").notNull(), // pending, success, failed
+  status: varchar("status", { length: 50 }).default("pending").notNull(), 
   errorMessage: text("error_message"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 33. AI Responses
 export const aiResponses = pgTable("ai_responses", {
   id: uuid("id").defaultRandom().primaryKey(),
   requestId: uuid("request_id").references(() => aiRequests.id, { onDelete: "cascade" }).notNull(),
@@ -410,39 +375,36 @@ export const aiResponses = pgTable("ai_responses", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 34. Invoices
 export const invoices = pgTable("invoices", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
   paymentId: uuid("payment_id").references(() => payments.id, { onDelete: "cascade" }),
   invoiceNumber: varchar("invoice_number", { length: 100 }).unique().notNull(),
   planName: varchar("plan_name", { length: 100 }).notNull(),
-  subtotal: integer("subtotal").notNull(), // in paise
+  subtotal: integer("subtotal").notNull(), 
   gstAmount: integer("gst_amount").default(0).notNull(),
   totalAmount: integer("total_amount").notNull(),
   currency: varchar("currency", { length: 10 }).default("INR").notNull(),
   issuedAt: timestamp("issued_at").defaultNow().notNull(),
   dueAt: timestamp("due_at"),
   paidAt: timestamp("paid_at"),
-  status: varchar("status", { length: 50 }).default("paid").notNull(), // paid, refunded, cancelled
+  status: varchar("status", { length: 50 }).default("paid").notNull(), 
 });
 
-// 35. Rate Limits
 export const rateLimits = pgTable("rate_limits", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  action: varchar("action", { length: 100 }).notNull(), // ai_generate, friend_request, battle_request, contact
+  action: varchar("action", { length: 100 }).notNull(), 
   count: integer("count").default(0).notNull(),
   windowStart: timestamp("window_start").defaultNow().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 36. Error Logs
 export const errorLogs = pgTable("error_logs", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
-  errorType: varchar("error_type", { length: 100 }).notNull(), // api, db, payment, ai, email
+  errorType: varchar("error_type", { length: 100 }).notNull(), 
   message: text("message").notNull(),
   stack: text("stack"),
   route: varchar("route", { length: 500 }),
@@ -450,7 +412,6 @@ export const errorLogs = pgTable("error_logs", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-// 37. Category Progress
 export const categoryProgress = pgTable("category_progress", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
@@ -458,32 +419,29 @@ export const categoryProgress = pgTable("category_progress", {
   totalLevels: integer("total_levels").default(0).notNull(),
   completedLevels: integer("completed_levels").default(0).notNull(),
   bestScore: integer("best_score").default(0).notNull(),
-  totalTimeSpent: integer("total_time_spent").default(0).notNull(), // in seconds
+  totalTimeSpent: integer("total_time_spent").default(0).notNull(), 
   lastPlayedAt: timestamp("last_played_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-// 38. Battle History
 export const battleHistory = pgTable("battle_history", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  battleType: varchar("battle_type", { length: 50 }).notNull(), // solo, arena, multiplayer
+  battleType: varchar("battle_type", { length: 50 }).notNull(), 
   battleId: uuid("battle_id").notNull(),
   categoryName: varchar("category_name", { length: 100 }),
   difficulty: varchar("difficulty", { length: 50 }),
   score: integer("score").default(0).notNull(),
   maxScore: integer("max_score").default(0).notNull(),
-  outcome: varchar("outcome", { length: 50 }), // win, loss, draw, incomplete
+  outcome: varchar("outcome", { length: 50 }), 
   timeSpentSeconds: integer("time_spent_seconds"),
   questionsTotal: integer("questions_total"),
   questionsCorrect: integer("questions_correct"),
   xpEarned: integer("xp_earned").default(0).notNull(),
   wpEarned: integer("wp_earned").default(0).notNull(),
   archivedAt: timestamp("archived_at").defaultNow().notNull(),
-});// =============================================
-// RELATIONS (defined after all tables to avoid circular refs)
-// =============================================
+});
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   profile: one(profiles, { fields: [users.id], references: [profiles.userId] }),

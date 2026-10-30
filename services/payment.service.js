@@ -4,19 +4,15 @@ import { eq, and, desc } from "drizzle-orm";
 import { razorpay } from "@/lib/razorpay";
 import { PaymentRepo } from "@/repositories/payment.repo";
 import { PLAN_QUOTAS } from "@/constants";
-import { generateInvoicePDFContent } from "@/utils/response"; // or create simple inline html/invoice data 
+import { generateInvoicePDFContent } from "@/utils/response"; 
 import { sendEmail } from "@/lib/mailer";
 
 export const PaymentService = {
-  /**
-   * Create Razorpay Order and insert pending payment reference
-   */
   async createRazorpayOrder(userId, { planId, amount }) {
     if (!userId || !planId || !amount) throw new Error("Missing billing details");
 
-    // Standard Razorpay options
     const options = {
-      amount, // amount in the smallest currency unit (paise)
+      amount, 
       currency: "INR",
       receipt: `receipt_plan_${planId}_${Date.now().toString().slice(-6)}`,
     };
@@ -144,10 +140,9 @@ export const PaymentService = {
               </ul>
               <p>Your custom AI generators are unlocked!</p>
             `,
-          }).catch(err => console.error("Billing receipt email trigger failed:", err));
+          }).catch(err => {});
         }
       } catch (err) {
-        console.error("Billing messaging triggers failed:", err);
       }
 
       return { payment: successfulPayment[0], invoice };

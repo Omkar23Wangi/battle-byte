@@ -66,7 +66,6 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
 
     const NavContent = ({ onLinkClick }) => (
         <div className="flex flex-col h-full">
-            {/* Main Nav */}
             <div className="mb-1">
                 {!isCollapsed && (
                     <div className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-[#00a2a6]/80">Battle Hub</div>
@@ -80,10 +79,8 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
                 </ul>
             </div>
 
-            {/* Divider */}
             <div className="mx-2 my-3 border-t border-[#00a2a6]/15" />
 
-            {/* Secondary Nav */}
             <div className="mb-1">
                 {!isCollapsed && (
                     <div className="px-3 mb-2 text-[10px] font-black uppercase tracking-widest text-[#00a2a6]/80">Account</div>
@@ -97,7 +94,6 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
                 </ul>
             </div>
 
-            {/* Bottom: Stats + Logout */}
             <div className="mt-auto border-t border-[#00a2a6]/15 pt-4 space-y-3">
                 {!isCollapsed ? (
                     <div className="glass p-3 rounded-xl border border-[#00a2a6]/25 space-y-2.5">
@@ -144,12 +140,10 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
 
     return (
         <>
-            {/* Desktop Sidebar */}
             <aside className={cn(
                 "hidden lg:flex flex-col min-h-screen border-r border-[#00a2a6]/20 bg-black/90 backdrop-blur-xl p-4 transition-all duration-300 shrink-0 sticky top-0 h-screen overflow-y-auto scrollbar-thin scrollbar-thumb-[#08485e]",
                 isCollapsed ? "w-18" : "w-64"
             )}>
-                {/* Logo + Toggle */}
                 <div className="flex items-center justify-center mb-6">
                     <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden group">
                           <img src="/bb.png" alt="logo" className="w-40" />
@@ -160,17 +154,14 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
                 <NavContent onLinkClick={undefined} />
             </aside>
 
-            {/* Mobile Drawer */}
             <AnimatePresence>
                 {isMobileOpen && (
                     <div className="fixed inset-0 z-60 lg:hidden">
-                        {/* Backdrop */}
                         <motion.div
                             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                             onClick={() => setMobileOpen(false)}
                             className="absolute inset-0 bg-black/85 backdrop-blur-md"
                         />
-                        {/* Drawer Panel */}
                         <motion.div
                             initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
                             transition={{ type: "spring", damping: 28, stiffness: 200 }}

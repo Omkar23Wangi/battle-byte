@@ -6,9 +6,6 @@ import { RateLimitService } from "@/services/rate-limit.service";
 import { errorResponse } from "@/utils/response";
 import { HTTP_STATUS } from "@/constants";
 
-/**
- * Next.js API Route wrapper to enforce action-based rate-limits via database
- */
 export function withRateLimit(action) {
   return (handler) => {
     return async (request, context) => {

@@ -16,7 +16,6 @@ export default function NotFound({
             try {
                 reset();
             } catch (e) {
-                // ignore
             }
         }
         if (typeof window !== "undefined") {

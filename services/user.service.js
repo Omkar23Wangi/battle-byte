@@ -6,13 +6,9 @@ import { NOTIFICATION_TYPES } from "@/constants";
 import { currentUser } from "@clerk/nextjs/server";
 
 export const UserService = {
-  /**
-   * Ensures a user and their profile exist in the system (Clerk synchronization)
-   */
   async ensureUserExists(clerkId, email) {
     if (!clerkId) throw new Error("Clerk ID is required");
 
-    // Get user from Clerk
     const clerkUser = await currentUser();
     if (!clerkUser) throw new Error("User not found in Clerk");
 

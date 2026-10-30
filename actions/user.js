@@ -6,7 +6,6 @@ import { schema } from "@/lib/db";
 import { eq, and, asc, desc, sql, count, inArray } from "drizzle-orm";
 import { cache } from "react";
 
-// Helper to get difficulty level
 function getDifficulty(levelNumber) {
   if (levelNumber <= 33) return "easy";
   if (levelNumber <= 66) return "medium";
@@ -14,7 +13,6 @@ function getDifficulty(levelNumber) {
   return "insane";
 }
 
-// Generate unique questions for each level
 function generateQuestionsForLevel(categorySlug, levelNumber) {
   const difficulty = getDifficulty(levelNumber);
 
@@ -50,7 +48,6 @@ function generateQuestionsForLevel(categorySlug, levelNumber) {
       ];
 
       const pool = difficulty === "easy" ? codingEasy : difficulty === "medium" ? codingMedium : difficulty === "hard" ? codingHard : codingInsane;
-      // Cycle the pool for unique per-level questions
       const startIndex = (levelNumber - 1) * 3;
       const questions = [];
       for (let i = 0; i < 3; i++) {
@@ -676,7 +673,6 @@ export const requireUser = cache(async function requireUser() {
 
     return user;
   } catch (error) {
-    console.error("Error in requireUser():", error);
     throw error;
   }
 });
@@ -787,7 +783,6 @@ export async function getUserDashboardState() {
       activePlan,
     };
   } catch (error) {
-    console.error("Error in getUserDashboardState:", error);
     throw error;
   }
 }
@@ -1006,11 +1001,9 @@ export async function getLevelDetails(levelId) {
       }
     }
   } catch (err) {
-    console.error("Failed to load real battle questions from DB:", err);
   }
 
   if (fullQuestions.length === 0) {
-    console.warn(`No DB questions for level ${lvl.levelNumber} in category ${category.slug}; falling back to generated defaults.`);
     const dynamicQuestions = generateQuestionsForLevel(category.slug, lvl.levelNumber);
     fullQuestions = dynamicQuestions.map((q, index) => ({
       id: `dynamic-${category.slug}-${lvl.levelNumber}-${index}`,
@@ -1272,14 +1265,11 @@ export async function reportUserAction(friendId, reason) {
 // Notifications Settings API
 export async function getNotificationPrefsAction() {
   try {
-    console.log("Calling getNotificationPrefsAction");
     const user = await requireUser();
-    console.log("Got user from requireUser():", user);
     
     const dbUser = await db.query.users.findFirst({
       where: eq(schema.users.id, user.id)
     });
-    console.log("Found dbUser for prefs:", dbUser);
     
     return {
       emailNotifications: dbUser.emailNotifications,
@@ -1289,7 +1279,6 @@ export async function getNotificationPrefsAction() {
       marketingEmails: dbUser.marketingEmails,
     };
   } catch (error) {
-    console.error("Error in getNotificationPrefsAction:", error);
     throw error;
   }
 }
@@ -1353,7 +1342,6 @@ export async function getUserFriendsAction() {
 
     return friendProfiles;
   } catch (err) {
-    console.error("Failed to fetch friends:", err);
     return [];
   }
 }
@@ -1366,7 +1354,6 @@ export async function updateAvatarAction(avatarUrl) {
       .where(eq(schema.profiles.userId, user.id));
     return { success: true };
   } catch (err) {
-    console.error("Failed to update avatar:", err);
     throw new Error("Failed to update avatar");
   }
 }

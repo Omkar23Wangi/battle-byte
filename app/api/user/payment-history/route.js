@@ -20,7 +20,6 @@ export async function GET(req) {
 
     return NextResponse.json({ payments });
   } catch (err) {
-    console.error("Payment history error:", err);
     return NextResponse.json({ error: err.message || "Failed to fetch history" }, { status: 500 });
   }
 }

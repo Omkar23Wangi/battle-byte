@@ -74,7 +74,6 @@ export default function RootLayout({ children }) {
                   },
                 }}
               />
-              {/* Razorpay Checkout SDK */}
               <Script
                 src="https://checkout.razorpay.com/v1/checkout.js"
                 strategy="lazyOnload"

@@ -1,11 +1,5 @@
 "use client";
 
-/**
- * The actual animated progress bar strip rendered at the top of every layout.
- * It is now controlled entirely via Vanilla JS by the TopBarController
- * inside LoadingContext.jsx to ensure completely fluid 60fps animations
- * without any React re-renders or stuck state bugs.
- */
 export default function GlobalTopLoadingBar() {
     return (
         <div

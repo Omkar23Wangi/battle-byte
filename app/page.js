@@ -143,14 +143,11 @@ export default function Home() {
       <div className="fixed top-1/2 right-10 w-80 h-80 bg-[#00a2a6]/15 rounded-full blur-3xl pointer-events-none" />
       <div className="fixed bottom-1/4 left-1/3 w-64 h-64 bg-[#17a6e2]/15 rounded-full blur-3xl pointer-events-none" />
 
-      {/* NAVBAR */}
       <header className="sticky top-0 z-50 glass border-b border-[#00a2a6]/20 backdrop-blur-xl bg-black/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-2xl font-black tracking-wider text-white group">
            <img src="/bb.png" alt="logo" className="w-40"/>
            </Link>
-
-         
 
           <div className="hidden md:flex items-center gap-3">
             <Link href="/sign-in" className="text-sm font-semibold text-gray-300 hover:text-white transition-colors px-4 py-2">Sign In</Link>
@@ -181,7 +178,6 @@ export default function Home() {
         </AnimatePresence>
       </header>
 
-      {/* HERO */}
       <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-28 flex  flex-col lg:grid lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-7 space-y-8 text-center lg:text-left">
           <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
@@ -216,10 +212,8 @@ export default function Home() {
           </motion.div>
         </div>
 
-        
       </section>
 
-      {/* STATISTICS */}
       <section className="border-t border-white/5 bg-[#060b13] py-12 md:mt-11">
         <div className="max-w-5xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           {[
@@ -236,7 +230,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURES */}
       <section id="features" className="py-20 border-t border-white/5 bg-[#05080e]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
           <div className="text-center max-w-3xl mx-auto space-y-4">
@@ -268,9 +261,6 @@ export default function Home() {
         </div>
       </section>
 
-     
-
-      {/* HOW IT WORKS */}
       <section id="how-it-works" className="py-20 border-t border-white/5 bg-[#05080e]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
@@ -296,7 +286,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* WHY CHOOSE */}
       <section className="py-20 border-t border-white/5 bg-[#060b13]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
@@ -321,8 +310,6 @@ export default function Home() {
         </div>
       </section>
 
-     
-      {/* TESTIMONIALS */}
       <section className="py-20 border-t border-white/5 bg-[#05080e]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14">
@@ -348,7 +335,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
       <section id="faq" className="py-20 border-t border-white/5 bg-[#060b13]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
@@ -361,7 +347,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CALL TO ACTION */}
       <section className="py-24 border-t border-white/5 bg-[#05080e] relative overflow-hidden">
         <div className="absolute inset-0 bg-linear-to-br from-cyan-900/20 via-transparent to-emerald-900/10 pointer-events-none" />
         <div className="max-w-4xl mx-auto px-4 text-center relative space-y-8">
@@ -383,14 +368,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
       <footer className="bg-[#03060c] border-t border-white/5 py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-10">
             <div className="col-span-2 md:col-span-1 space-y-4">
               <Link href="/" className="flex items-center justify-center mr-8">
             <img src="/bb1.png" alt="logo" className="w-40"/>
-         
+
               </Link>
               <p className="text-xs text-gray-500 leading-relaxed">The gamified competitive learning platform. Duolingo meets Chess.com meets Codeforces.</p>
               <div className="flex gap-3">
@@ -430,7 +414,6 @@ export default function Home() {
         </div>
       </footer>
 
-      {/* ADMIN LOGIN MODAL */}
       <AnimatePresence>
         {adminModalOpen && (
           <>

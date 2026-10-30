@@ -14,7 +14,6 @@ export default function PageHeader({
     return (
         <div className={cn("flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8", className)}>
             <div className="space-y-1.5">
-                {/* Breadcrumbs */}
                 {breadcrumbs.length > 0 && (
                     <nav className="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-1">
                         <Link href="/dashboard" className="hover:text-white transition-colors flex items-center gap-1">

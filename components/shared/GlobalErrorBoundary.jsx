@@ -18,7 +18,6 @@ export default class GlobalErrorBoundary extends React.Component {
     }
 
     componentDidCatch(error, errorInfo) {
-        console.error("[GlobalErrorBoundary caught an error]", error, errorInfo);
     }
 
     componentDidMount() {
@@ -37,8 +36,6 @@ export default class GlobalErrorBoundary extends React.Component {
         };
 
         this.handleUnhandledRejection = (event) => {
-            console.error("[GlobalErrorBoundary unhandledrejection]", event.reason);
-            // Catch network errors, Clerk API chunk failures, or unhandled promise errors
             if (
                 event.reason &&
                 (event.reason?.name === "ClerkError" ||

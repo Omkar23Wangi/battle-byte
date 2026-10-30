@@ -18,7 +18,6 @@ export default function SoloBattleHome() {
     const [levels, setLevels] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Game Play states
     const [activeLevel, setActiveLevel] = useState(null);
     const [gameQuestions, setGameQuestions] = useState([]);
     const [currentQIndex, setCurrentQIndex] = useState(0);
@@ -27,15 +26,13 @@ export default function SoloBattleHome() {
     const [score, setScore] = useState(0);
     const [correctAnswers, setCorrectAnswers] = useState(0);
     const [earnedPoints, setEarnedPoints] = useState(0);
-    const [gameState, setGameState] = useState("map"); // "map", "countdown", "playing", "result"
+    const [gameState, setGameState] = useState("map"); 
     const [countdown, setCountdown] = useState(3);
     const [timer, setTimer] = useState(0);
     const [xpReward, setXpReward] = useState(10);
     const timerRef = useRef(null);
-    // Used to skip the selectedCat effect on the very first render (initial load handled separately)
     const isInitialLoad = useRef(true);
 
-    // Initial load: fetch categories + first category's levels in one chained flow
     useEffect(() => {
         startLoading();
         getDashboardCategories()
@@ -43,7 +40,6 @@ export default function SoloBattleHome() {
                 setCategories(cats || []);
                 if (cats && cats.length > 0) {
                     setSelectedCat(cats[0]);
-                    // Chain directly — fetch levels before stopping the loader
                     const res = await getCategoryLevelsState(cats[0].id).catch(() => null);
                     setLevels(res?.levels || []);
                 }
@@ -56,7 +52,6 @@ export default function SoloBattleHome() {
             });
     }, []);
 
-    // Category switch (not initial load)
     useEffect(() => {
         if (isInitialLoad.current || !selectedCat) return;
         setLoading(true);
@@ -72,7 +67,6 @@ export default function SoloBattleHome() {
             });
     }, [selectedCat]);
 
-    // Countdown timer trigger
     useEffect(() => {
         if (gameState === "countdown") {
             setCountdown(3);
@@ -90,14 +84,12 @@ export default function SoloBattleHome() {
         }
     }, [gameState]);
 
-    // Level timer runner
     useEffect(() => {
         if (gameState === "playing" && timer > 0) {
             timerRef.current = setInterval(() => {
                 setTimer((t) => {
                     if (t <= 1) {
                         clearInterval(timerRef.current);
-                        // Force retry if timer expires
                         toast.warning("Time's up! Level timer expired.");
                         handleRetry();
                         return 0;
@@ -199,7 +191,6 @@ export default function SoloBattleHome() {
 
     return (
         <div>
-            {/* Category selector */}
             {gameState === "map" && (
                 <>
                     <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-thin scrollbar-thumb-cyan-900 mb-8 border-b border-white/5">
@@ -226,7 +217,6 @@ export default function SoloBattleHome() {
                 </>
             )}
 
-            {/* Main Roadmap Snake */}
             {gameState === "map" && (
                 <div className="relative min-h-[50vh] flex flex-col items-center py-6">
                     {loading ? null : levels.length === 0 ? (
@@ -273,7 +263,6 @@ export default function SoloBattleHome() {
                                             </motion.button>
                                         )}
 
-                                        {/* Level Label */}
                                         <div className="mt-2 text-center pointer-events-none">
                                             <div className="text-[10px] uppercase font-bold text-gray-500">Lv. {lvl.levelNumber}</div>
                                             <div className={cn("text-xs font-bold truncate max-w-30", lvl.isLocked ? "text-gray-600" : "text-white")}>{lvl.title}</div>
@@ -286,7 +275,6 @@ export default function SoloBattleHome() {
                 </div>
             )}
 
-            {/* Countdown overlay */}
             <AnimatePresence>
                 {gameState === "countdown" && (
                     <motion.div
@@ -304,13 +292,11 @@ export default function SoloBattleHome() {
                 )}
             </AnimatePresence>
 
-            {/* Playing state gameplay */}
             <AnimatePresence>
                 {gameState === "playing" && (
                     <div className="fixed inset-0 z-50 bg-[#05080e] overflow-y-auto py-12 px-4">
                         <div className="max-w-2xl mx-auto flex flex-col min-h-[80vh] justify-between">
 
-                            {/* Game Header */}
                             <div className="flex justify-between items-center bg-white/5 border border-white/5 p-4 rounded-2xl mb-6">
                                 <div>
                                     <h3 className="font-extrabold text-white text-base">Level {activeLevel.levelNumber}</h3>
@@ -328,7 +314,6 @@ export default function SoloBattleHome() {
                                 </div>
                             </div>
 
-                            {/* Progress bar */}
                             <div className="w-full bg-white/5 h-2 rounded-full mb-8 overflow-hidden border border-white/5">
                                 <div
                                     className="bg-cyan-600 h-full transition-all duration-300"
@@ -336,7 +321,6 @@ export default function SoloBattleHome() {
                                 />
                             </div>
 
-                            {/* Questions Area */}
                             {gameQuestions.length > 0 && currentQIndex < gameQuestions.length && (
                                 <div className="flex-1 flex flex-col justify-center my-6">
                                     <div className="text-center max-w-xl mx-auto mb-8">
@@ -344,7 +328,6 @@ export default function SoloBattleHome() {
                                         <h2 className="text-lg sm:text-xl font-bold text-white leading-relaxed">{gameQuestions[currentQIndex]?.question}</h2>
                                     </div>
 
-                                    {/* Answers choice depending on type */}
                                     {gameQuestions[currentQIndex]?.type.toLowerCase() === "typing" ? (
                                         <input
                                             className="w-full max-w-md mx-auto p-4 bg-[#0c1220] border border-white/10 hover:border-cyan-500/20 text-white rounded-2xl outline-none focus:border-cyan-600 text-center text-lg font-bold"
@@ -373,7 +356,6 @@ export default function SoloBattleHome() {
                                         </div>
                                     )}
 
-                                    {/* Hint indicator */}
                                     {gameQuestions[currentQIndex]?.hint && (
                                         <div className="mt-8 flex justify-center">
                                             <button
@@ -387,7 +369,6 @@ export default function SoloBattleHome() {
                                 </div>
                             )}
 
-                            {/* Action controls */}
                             <div className="mt-8 flex gap-4 max-w-md mx-auto w-full">
                                 <button
                                     onClick={() => {
@@ -411,7 +392,6 @@ export default function SoloBattleHome() {
                 )}
             </AnimatePresence>
 
-            {/* Result gameplay sheet */}
             <AnimatePresence>
                 {gameState === "result" && (
                     <div className="fixed inset-0 z-50 bg-[#05080e] flex items-center justify-center px-4">
@@ -430,7 +410,6 @@ export default function SoloBattleHome() {
                                 <p className="text-xs text-gray-400 mt-1">Excellent performance in the Solo Battle quest.</p>
                             </div>
 
-                            {/* Stat breakdown */}
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="glass p-3 rounded-2xl border border-white/5">
                                     <div className="text-xs text-gray-500">Correct Answers</div>
@@ -442,7 +421,6 @@ export default function SoloBattleHome() {
                                 </div>
                             </div>
 
-                            {/* Explanations log */}
                             <div className="text-left space-y-3 max-h-36 overflow-y-auto border-y border-white/5 py-4 scrollbar-thin scrollbar-thumb-cyan-900/50">
                                 <h4 className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Solution Logs</h4>
                                 {gameQuestions.map((q, qIdx) => (

@@ -5,7 +5,6 @@ import NotFound from "@/app/not-found";
 
 export default function DashboardError({ error, reset }) {
     useEffect(() => {
-        console.error("[Dashboard Error]", error);
     }, [error]);
 
     return (

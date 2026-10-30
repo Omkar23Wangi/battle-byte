@@ -3,9 +3,6 @@
 import { useState, useEffect } from "react";
 import { getUserDashboardState } from "@/actions/user";
 
-/**
- * Hook to retrieve user profile & dashboard metrics in client components
- */
 export function useUser() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -18,7 +15,6 @@ export function useUser() {
       setUser(state);
       setError(null);
     } catch (err) {
-      console.error("useUser fetch user stats failed:", err);
       setError(err.message);
     } finally {
       setLoading(false);

@@ -2,9 +2,6 @@
 
 import { useState } from "react";
 
-/**
- * Standard pagination controller hook
- */
 export function usePagination(initialPage = 1, initialPageSize = 10) {
   const [page, setPage] = useState(initialPage);
   const [pageSize, setPageSize] = useState(initialPageSize);

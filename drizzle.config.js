@@ -9,7 +9,6 @@ try {
     const match = envContent.match(/^DATABASE_URL=(.+)$/m);
     if (match) {
       databaseUrl = match[1].trim();
-      // Remove quotes if present
       if (databaseUrl.startsWith('"') && databaseUrl.endsWith('"')) {
         databaseUrl = databaseUrl.slice(1, -1);
       }
@@ -19,7 +18,6 @@ try {
     }
   }
 } catch (e) {
-  console.error("Error reading .env.local:", e);
 }
 
 module.exports = {

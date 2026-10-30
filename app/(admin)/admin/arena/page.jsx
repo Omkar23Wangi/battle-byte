@@ -14,7 +14,6 @@ import { useLoading } from "@/context/LoadingContext";
 import AdminHeader from "@/components/admin/AdminHeader";
 import { cn } from "@/lib/utils";
 
-/* ─── Constants ─────────────────────────────────────────────── */
 const CATEGORIES = [
     "Coding", "Mathematics", "Logical Reasoning",
     "Puzzles", "English Grammar", "Aptitude", "General Knowledge",
@@ -37,7 +36,6 @@ const DIFF_STYLES = {
     hard:   "bg-red-500/10     text-red-300     border-red-500/20",
 };
 
-/* ─── Edit Modal ─────────────────────────────────────────────── */
 function EditArenaModal({ arena, onClose, onSaved }) {
     const [form, setForm] = useState({
         title:         arena.title         || "",
@@ -72,20 +70,17 @@ function EditArenaModal({ arena, onClose, onSaved }) {
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop */}
             <motion.div
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 onClick={onClose}
                 className="absolute inset-0 bg-black/70 backdrop-blur-sm"
             />
-            {/* Modal */}
             <motion.div
                 initial={{ opacity: 0, scale: 0.93, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.93, y: 20 }}
                 className="relative w-full max-w-lg bg-[#0c1220] border border-white/10 rounded-2xl shadow-2xl z-10 overflow-hidden"
             >
-                {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-white/5">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-cyan-500/10 border border-cyan-500/20 rounded-xl">
@@ -101,15 +96,12 @@ function EditArenaModal({ arena, onClose, onSaved }) {
                     </button>
                 </div>
 
-                {/* Body */}
                 <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-                    {/* Title */}
                     <div>
                         <label className={labelCls}>Battle Name</label>
                         <input value={form.title} onChange={set("title")} placeholder="Enter battle title…" className={inputCls} />
                     </div>
 
-                    {/* Category + Difficulty */}
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className={labelCls}>Category</label>
@@ -127,7 +119,6 @@ function EditArenaModal({ arena, onClose, onSaved }) {
                         </div>
                     </div>
 
-                    {/* Players + Duration + Questions */}
                     <div className="grid grid-cols-3 gap-3">
                         <div>
                             <label className={labelCls}>Max Players</label>
@@ -158,7 +149,6 @@ function EditArenaModal({ arena, onClose, onSaved }) {
                         </div>
                     </div>
 
-                    {/* Status */}
                     <div>
                         <label className={labelCls}>Status</label>
                         <select value={form.status} onChange={set("status")} className={inputCls}>
@@ -169,7 +159,6 @@ function EditArenaModal({ arena, onClose, onSaved }) {
                         </select>
                     </div>
 
-                    {/* Description */}
                     <div>
                         <label className={labelCls}>Description</label>
                         <textarea
@@ -182,7 +171,6 @@ function EditArenaModal({ arena, onClose, onSaved }) {
                     </div>
                 </div>
 
-                {/* Footer */}
                 <div className="flex gap-3 p-5 border-t border-white/5">
                     <button
                         onClick={onClose}
@@ -204,7 +192,6 @@ function EditArenaModal({ arena, onClose, onSaved }) {
     );
 }
 
-/* ─── Delete Confirm Dialog ──────────────────────────────────── */
 function DeleteDialog({ arena, isRoom, onConfirm, onCancel }) {
     const [busy, setBusy] = useState(false);
     const doDelete = async () => {
@@ -258,9 +245,8 @@ function DeleteDialog({ arena, isRoom, onConfirm, onCancel }) {
     );
 }
 
-/* ─── Main Page ──────────────────────────────────────────────── */
 export default function ManageArenaPage() {
-    const [activeTab, setActiveTab]     = useState("templates"); // "templates" or "rooms"
+    const [activeTab, setActiveTab]     = useState("templates");
     const [data, setData]               = useState([]);
     const [loading, setLoading]         = useState(true);
     const [search, setSearch]           = useState("");
@@ -269,7 +255,6 @@ export default function ManageArenaPage() {
     const [statusFilter, setStatusFilter] = useState("");
     const [actionLoading, setActionLoading] = useState(null);
 
-    // Modals
     const [editArena, setEditArena]     = useState(null);
     const [deleteItem, setDeleteItem]   = useState(null);
 
@@ -299,14 +284,13 @@ export default function ManageArenaPage() {
 
     useEffect(() => { fetchData(); }, [fetchData]);
 
-    /* Pause / Resume */
     const handlePause = async (row) => {
         setActionLoading(row.id + "_pause");
         try {
             const isRoom = activeTab === "rooms";
             const res = await pauseArena(row.id, isRoom);
-            const resumedStatuses = isRoom 
-                ? ["waiting", "countdown", "live"] 
+            const resumedStatuses = isRoom
+                ? ["waiting", "countdown", "live"]
                 : ["active", "pending"];
             const isResumed = resumedStatuses.includes(res.newStatus);
             toast.success(
@@ -320,7 +304,6 @@ export default function ManageArenaPage() {
         finally { setActionLoading(null); }
     };
 
-    /* Delete */
     const handleDelete = async (item, isRoom) => {
         if (!item) return;
         try {
@@ -331,7 +314,6 @@ export default function ManageArenaPage() {
         } catch { toast.error("Failed to delete item"); }
     };
 
-    /* Format duration nicely */
     const fmtDuration = (secs) => {
         if (!secs && secs !== 0) return "–";
         const m = Math.floor(secs / 60);
@@ -345,7 +327,6 @@ export default function ManageArenaPage() {
         <div className="min-h-screen">
             <AdminHeader title="Manage Arena" />
 
-            {/* ── Tabs ── */}
             <div className="flex items-center gap-2 mb-6 bg-white/5 p-1.5 rounded-2xl w-max border border-white/5">
                 <button
                     onClick={() => { setActiveTab("templates"); setPage(1); setSearch(""); setStatusFilter(""); }}
@@ -369,12 +350,9 @@ export default function ManageArenaPage() {
                 </button>
             </div>
 
-            {/* ── Table Card ── */}
             <div className="glass rounded-2xl border border-white/5 overflow-hidden">
 
-                {/* Controls */}
                 <div className="p-4 border-b border-white/5 flex flex-col sm:flex-row gap-3">
-                    {/* Search */}
                     <div className="relative flex-1">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
                         <input
@@ -386,7 +364,6 @@ export default function ManageArenaPage() {
                         />
                     </div>
 
-                    {/* Status filter */}
                     <select
                         value={statusFilter}
                         onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
@@ -411,7 +388,6 @@ export default function ManageArenaPage() {
                         )}
                     </select>
 
-                    {/* Refresh */}
                     <button
                         onClick={fetchData}
                         className="p-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -421,7 +397,6 @@ export default function ManageArenaPage() {
                     </button>
                 </div>
 
-                {/* Table */}
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
@@ -471,13 +446,13 @@ export default function ManageArenaPage() {
                                 data.map((row, idx) => {
                                     const currentStatus = row.status || "pending";
                                     const isRoom = activeTab === "rooms";
-                                    const activeStatuses = isRoom 
-                                        ? ["waiting", "countdown", "live"] 
+                                    const activeStatuses = isRoom
+                                        ? ["waiting", "countdown", "live"]
                                         : ["active", "pending"];
                                     const isPaused = !activeStatuses.includes(currentStatus) && currentStatus !== "completed";
                                     const isCompleted = currentStatus === "completed";
                                     const pauseLoading = actionLoading === row.id + "_pause";
-                                    
+
                                     const title = isRoom ? (row.battleTitle || row.customTitle || `Custom Room`) : row.title;
                                     const members = isRoom ? row.membersLimit : row.members;
                                     const duration = isRoom ? row.durationLimit : row.duration;
@@ -490,7 +465,6 @@ export default function ManageArenaPage() {
                                             transition={{ delay: idx * 0.03 }}
                                             className="border-b border-white/5 hover:bg-white/2 transition-colors group"
                                         >
-                                            {/* Battle Info */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <div className="max-w-50">
                                                     <div className="font-semibold text-white text-sm truncate">
@@ -506,14 +480,12 @@ export default function ManageArenaPage() {
                                                 </div>
                                             </td>
 
-                                            {/* Category */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <span className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
                                                     {row.categoryName || "—"}
                                                 </span>
                                             </td>
 
-                                            {/* Difficulty */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 {row.difficulty ? (
                                                     <span className={cn(
@@ -525,7 +497,6 @@ export default function ManageArenaPage() {
                                                 ) : <span className="text-gray-600">—</span>}
                                             </td>
 
-                                            {/* Players */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <div className="flex items-center gap-1.5">
                                                     <Users className="w-3.5 h-3.5 text-gray-500" />
@@ -544,7 +515,6 @@ export default function ManageArenaPage() {
                                                 </div>
                                             </td>
 
-                                            {/* Duration */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <div className="flex items-center gap-1.5">
                                                     <Clock className="w-3.5 h-3.5 text-gray-500" />
@@ -554,7 +524,6 @@ export default function ManageArenaPage() {
                                                 </div>
                                             </td>
 
-                                            {/* Status */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <span className={cn(
                                                     "px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border",
@@ -564,10 +533,8 @@ export default function ManageArenaPage() {
                                                 </span>
                                             </td>
 
-                                            {/* Actions */}
                                             <td className="px-4 py-3.5 whitespace-nowrap">
                                                 <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
-                                                    {/* Edit (Templates only) */}
                                                     {activeTab === "templates" && (
                                                         <button
                                                             onClick={() => setEditArena(row)}
@@ -578,7 +545,6 @@ export default function ManageArenaPage() {
                                                         </button>
                                                     )}
 
-                                                    {/* Pause / Resume toggle - disabled for completed */}
                                                     <button
                                                         onClick={() => !isCompleted && handlePause(row)}
                                                         disabled={pauseLoading || isCompleted}
@@ -603,7 +569,6 @@ export default function ManageArenaPage() {
                                                         }
                                                     </button>
 
-                                                    {/* Delete */}
                                                     <button
                                                         onClick={() => setDeleteItem(row)}
                                                         title="Delete"
@@ -621,7 +586,6 @@ export default function ManageArenaPage() {
                     </table>
                 </div>
 
-                {/* Pagination */}
                 {totalPages > 1 && (
                     <div className="flex items-center justify-between px-4 py-3 border-t border-white/5">
                         <p className="text-xs text-gray-500">Page {page} of {totalPages}</p>
@@ -670,7 +634,6 @@ export default function ManageArenaPage() {
                 )}
             </div>
 
-            {/* ── Modals ── */}
             <AnimatePresence>
                 {editArena && (
                     <EditArenaModal

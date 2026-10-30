@@ -1,8 +1,5 @@
 import { ERROR_CODES, HTTP_STATUS } from "@/constants";
 
-/**
- * Custom application error class
- */
 export class AppError extends Error {
   constructor(message, code = ERROR_CODES.INTERNAL_ERROR, statusCode = 500) {
     super(message);
@@ -12,9 +9,6 @@ export class AppError extends Error {
   }
 }
 
-/**
- * Create a typed AppError
- */
 export const Errors = {
   unauthorized: (msg = "Unauthorized") => new AppError(msg, ERROR_CODES.UNAUTHORIZED, HTTP_STATUS.UNAUTHORIZED),
   forbidden: (msg = "Access denied") => new AppError(msg, ERROR_CODES.FORBIDDEN, HTTP_STATUS.FORBIDDEN),
@@ -27,15 +21,10 @@ export const Errors = {
   internal: (msg = "Internal server error") => new AppError(msg, ERROR_CODES.INTERNAL_ERROR, HTTP_STATUS.INTERNAL_SERVER_ERROR),
 };
 
-/**
- * Log an error to console (extend with DB logging via errorLogs table)
- */
 export async function logError({ error, route = "", userId = null, errorType = "api", metadata = {} }) {
   const message = error?.message || String(error);
   const stack = error?.stack || "";
-  console.error("[ERROR]", errorType.toUpperCase(), "-", route, "-", message);
 
-  // Non-blocking DB logging — import lazily to avoid circular dependency
   try {
     const { db } = await import("@/lib/db");
     const { schema } = await import("@/lib/db");
@@ -48,18 +37,13 @@ export async function logError({ error, route = "", userId = null, errorType = "
       metadata,
     });
   } catch {
-    // Silently fail — logging should never crash the app
   }
 }
 
-/**
- * Handle and format API route errors consistently
- */
 export function handleApiError(error) {
   if (error instanceof AppError) {
     return { status: error.statusCode, body: { success: false, message: error.message, code: error.code } };
   }
-  console.error("Unhandled API error:", error);
   return {
     status: 500,
     body: { success: false, message: "Internal server error", code: ERROR_CODES.INTERNAL_ERROR }

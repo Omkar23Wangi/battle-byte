@@ -1,11 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getGlobalLeaderboardAction, getUserRankAction } from "@/actions/leaderboard"; // Assuming these actions exist, or endpoints
+import { getGlobalLeaderboardAction, getUserRankAction } from "@/actions/leaderboard"; 
 
-/**
- * Handle listing leaderboard, searching users, loading current rank
- */
 export function useLeaderboard(initialLimit = 20) {
   const [board, setBoard] = useState([]);
   const [userRank, setUserRank] = useState(null);
@@ -23,7 +20,6 @@ export function useLeaderboard(initialLimit = 20) {
       setUserRank(current);
       setError(null);
     } catch (err) {
-      console.error("useLeaderboard fetch rank error:", err);
       setError(err.message);
     } finally {
       setLoading(false);

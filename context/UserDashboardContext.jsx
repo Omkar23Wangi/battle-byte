@@ -5,7 +5,7 @@ import { getUserDashboardState } from "@/actions/user";
 
 const UserDashboardContext = createContext();
 
-const POLL_INTERVAL_MS = 30_000; // auto-refresh every 30 seconds
+const POLL_INTERVAL_MS = 30_000;
 
 export function UserDashboardProvider({ children }) {
   const [state, setState] = useState({
@@ -26,7 +26,6 @@ export function UserDashboardProvider({ children }) {
     }
   }, []);
 
-  // Initial load + periodic background refresh
   useEffect(() => {
     refresh();
     const intervalId = setInterval(refresh, POLL_INTERVAL_MS);

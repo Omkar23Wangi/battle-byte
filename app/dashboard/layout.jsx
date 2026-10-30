@@ -5,7 +5,6 @@ import UserNavbar from "@/components/user/UserNavbar";
 import UserSidebar from "@/components/user/UserSidebar";
 import { UserDashboardProvider } from "@/context/UserDashboardContext";
 
-// Page skeleton loading
 function PageSkeleton() {
     return (
         <div className="space-y-6 animate-pulse">
@@ -26,10 +25,8 @@ export default function UserDashboardLayout({ children }) {
     return (
         <UserDashboardProvider>
             <div className="min-h-screen bg-black text-white flex bg-cyber-grid bg-cyber-radial">
-                {/* Sidebar Navigation */}
                 <UserSidebar isMobileOpen={mobileSidebarOpen} setMobileOpen={setMobileSidebarOpen} />
 
-                {/* Main Panel Content */}
                 <div className="flex-1 flex flex-col min-h-screen min-w-0 overflow-hidden">
                     <UserNavbar onMenuClick={() => setMobileSidebarOpen(true)} />
                     <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">

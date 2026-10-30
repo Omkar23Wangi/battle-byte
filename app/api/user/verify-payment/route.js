@@ -18,7 +18,6 @@ export async function POST(req) {
 
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, planId } = await req.json();
 
-    // Verify signature
     const secret = process.env.RAZORPAY_KEY_SECRET;
     const generated = crypto
       .createHmac("sha256", secret)
@@ -84,7 +83,6 @@ export async function POST(req) {
 
     return NextResponse.json({ success: true, newQuota: nextQuota });
   } catch (err) {
-    console.error("Verify payment error:", err);
     return NextResponse.json({ error: err.message || "Verification failed" }, { status: 500 });
   }
 }

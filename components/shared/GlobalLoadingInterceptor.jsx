@@ -14,7 +14,6 @@ export default function GlobalLoadingInterceptor() {
         let buttonClearTimeout = null;
 
         const handleGlobalClick = (e) => {
-            // Check if user clicked an anchor tag (Link / Sidebar item)
             const anchor = e.target.closest("a");
             if (anchor && anchor.href && !anchor.getAttribute("target") && !anchor.href.startsWith("javascript:")) {
                 try {
@@ -26,7 +25,6 @@ export default function GlobalLoadingInterceptor() {
                         startLoading();
                     }
                 } catch (err) {
-                    // Ignore URL parsing errors
                 }
             }
 
@@ -42,7 +40,6 @@ export default function GlobalLoadingInterceptor() {
 
         document.addEventListener("click", handleGlobalClick, true);
 
-        // Intercept fetch requests triggered by user actions
         window.fetch = async function (...args) {
             const shouldShowLoading = !!lastClickedButton;
 

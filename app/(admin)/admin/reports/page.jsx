@@ -24,16 +24,16 @@ const REPORT_CATEGORIES = [
     { id: "leaderboard", label: "Leaderboard Report", icon: Star, color: "text-yellow-400" },
     { id: "feedback", label: "Feedback Report", icon: MessageSquare, color: "text-rose-400" },
     { id: "categories", label: "Category Report", icon: BookOpen, color: "text-indigo-400" },
-   
+
 ];
 
 const SORT_OPTIONS = [
     { id: "newest", label: "Date: Newest First" },
     { id: "oldest", label: "Date: Oldest First" },
-   
+
     { id: "a_z", label: "Name: A → Z" },
     { id: "z_a", label: "Name: Z → A" },
-   
+
 ];
 
 const DATE_RANGES = [
@@ -79,7 +79,7 @@ const REPORT_COLUMNS = {
         { key: "joinedDate", label: "Joined", sortable: true,
             render: (v) => <span className="flex items-center gap-1 text-xs text-gray-300"><CalendarDays className="w-3 h-3 text-gray-500" />{v || "—"}</span>
         },
-        
+
         { key: "warriorPoints", label: "Warrior Pts", sortable: true,
             render: (v) => <span className="font-black text-yellow-400">{Number(v || 0).toLocaleString()}</span>
         },
@@ -133,12 +133,11 @@ const REPORT_COLUMNS = {
         { key: "totalRevenue", label: "Total Revenue", sortable: true,
             render: (v) => <span className="font-bold text-emerald-400 whitespace-nowrap">₹{Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         },
-    
-      
+
         { key: "totalTransactions", label: "Transactions", sortable: true,
             render: (v) => <span className="font-bold text-white">{Number(v || 0).toLocaleString()}</span>
         },
-       
+
         { key: "netRevenue", label: "Net Revenue", sortable: true,
             render: (v) => <span className="font-black text-green-400 whitespace-nowrap">₹{Number(v || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         },
@@ -218,12 +217,11 @@ const REPORT_COLUMNS = {
         { key: "warriorPoints", label: "Warrior Pts", sortable: true,
             render: (v) => <span className="font-black text-yellow-400 whitespace-nowrap">{Number(v || 0).toLocaleString()}</span>
         },
-       
+
         { key: "totalPoints", label: "Total Pts", sortable: true,
             render: (v) => <span className="font-black text-white whitespace-nowrap">{Number(v || 0).toLocaleString()}</span>
         },
-       
-    
+
         { key: "streak", label: "Streak", sortable: true,
             render: (v) => <span className="font-bold text-orange-400 flex items-center gap-1 whitespace-nowrap"><Sparkles className="w-3 h-3" />{v || 0}</span>
         },
@@ -243,11 +241,11 @@ const REPORT_COLUMNS = {
                 <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 whitespace-nowrap">{v || "—"}</span>
             )
         },
-       
+
         { key: "subject", label: "Subject", sortable: true,
             render: (v) => <span className="max-w-55 truncate block text-gray-300">{v || "—"}</span>
         },
-       
+
         { key: "submittedAt", label: "Submitted", sortable: true,
             render: (v) => <span className="text-xs text-gray-300 whitespace-nowrap">{v || "—"}</span>
         },
@@ -264,7 +262,7 @@ const REPORT_COLUMNS = {
         { key: "totalLevels", label: "Levels", sortable: true,
             render: (v) => <span className="font-bold text-white">{Number(v || 0).toLocaleString()}</span>
         },
-       
+
         { key: "avgScore", label: "Avg Score", sortable: true,
             render: (v) => <span className="font-semibold text-white">{v || "—"}</span>
         },
@@ -275,7 +273,7 @@ const REPORT_COLUMNS = {
             render: (v) => <span className="font-black text-amber-400">#{v || "—"}</span>
         },
     ],
-   
+
 };
 
 function SkeletonRows({ cols = 8, rows = 8 }) {
@@ -327,7 +325,6 @@ export default function ReportsPage() {
     const [stats, setStats] = useState({ totalRecords: 0, totalRevenue: 0, totalUsers: 0, totalBattles: 0 });
     const [searchTid, setSearchTid] = useState(null);
 
-    // Initial load of KPI dashboard stats
     useEffect(() => {
         let alive = true;
         async function fetchStats() {
@@ -368,7 +365,6 @@ export default function ReportsPage() {
                 setData({ rows: [], total: 0, totalPages: 1 });
             }
         } catch (err) {
-            console.error(err);
             toast.error("Failed to load report data");
             setData({ rows: [], total: 0, totalPages: 1 });
         } finally {
@@ -381,7 +377,6 @@ export default function ReportsPage() {
         loadReportData();
     }, [loadReportData]);
 
-    // Debounced search
     useEffect(() => {
         if (searchTid) clearTimeout(searchTid);
         const id = setTimeout(() => {
@@ -392,7 +387,6 @@ export default function ReportsPage() {
         return () => { if (searchTid) clearTimeout(searchTid); };
     }, [searchInput]);
 
-    // Reset pagination on filter change
     useEffect(() => { setPage(1); }, [activeCategory, sortBy, dateRange]);
 
     const displayColumns = useMemo(() => REPORT_COLUMNS[activeCategory] || [], [activeCategory]);
@@ -407,14 +401,12 @@ export default function ReportsPage() {
         setSortDir(dir);
     };
 
-    // Client-side column-level sorting (in addition to DB-level sort)
     const sortedRows = useMemo(() => {
         if (!sortCol) return data.rows;
         const arr = [...data.rows];
         arr.sort((a, b) => {
             let av = a[sortCol];
             let bv = b[sortCol];
-            // For rendered badges that pass raw values, compare as strings/numbers
             if (typeof av === "undefined" || av === null) av = "";
             if (typeof bv === "undefined" || bv === null) bv = "";
             if (typeof av === "number" && typeof bv === "number") return sortDir === "asc" ? av - bv : bv - av;
@@ -432,7 +424,6 @@ export default function ReportsPage() {
                 subtitle={`Live reports from BattleByte.`}
             />
 
-            {/* KPI Stats Overview */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {[
                     { label: "Total Users", value: stats.totalUsers.toLocaleString(), icon: Users, color: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/20" },
@@ -454,7 +445,6 @@ export default function ReportsPage() {
                 ))}
             </div>
 
-            {/* Report Category Selector Tabs */}
             <div className="glass rounded-2xl border border-white/5 p-2 overflow-x-auto no-scrollbar">
                 <div className="flex gap-1 min-w-max">
                     {REPORT_CATEGORIES.map((cat, i) => {
@@ -477,7 +467,6 @@ export default function ReportsPage() {
                 </div>
             </div>
 
-            {/* Toolbar: Search + Filters + Sort */}
             <div className="glass rounded-2xl border border-white/5 p-4 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-3">
                     <div className="relative">
@@ -531,7 +520,6 @@ export default function ReportsPage() {
                     </div>
                 </div>
 
-                {/* Active filter chips */}
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/5">
                     {(searchQuery || dateRange !== "all" || sortBy !== "newest") ? (
                         <>
@@ -568,7 +556,6 @@ export default function ReportsPage() {
                 </div>
             </div>
 
-            {/* Report Table */}
             <div className="glass rounded-2xl border border-white/5 overflow-hidden">
                 <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/5 bg-white/2">
                     <div className="flex items-center gap-3 min-w-0">
@@ -647,7 +634,6 @@ export default function ReportsPage() {
                     </table>
                 </div>
 
-                {/* Pagination + result count */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-white/5">
                     <p className="text-xs text-gray-400">
                         Showing <span className="font-bold text-white">{sortedRows.length > 0 ? ((page - 1) * PER_PAGE) + 1 : 0}–{Math.min(page * PER_PAGE, data.total || 0)}</span> of{" "}
