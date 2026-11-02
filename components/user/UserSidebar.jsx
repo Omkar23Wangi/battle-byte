@@ -111,8 +111,13 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
                         </div>
                         <div className="flex justify-between items-center text-xs border-t border-[#00a2a6]/15 pt-2">
                             <span className="text-[#17a6e2] font-semibold text-[10px]">{state.activePlan} Plan</span>
-                            <span className="text-[10px] text-gray-500">
-                                {(state.remainingQuota || 0) >= 900000 ? "Unlimited" : `${state.remainingQuota || 0} credits`}
+                            <span className={cn(
+                                "text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md",
+                                state.isSubscribed
+                                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]"
+                                    : "bg-cyan-500/15 text-cyan-300 border border-cyan-500/20"
+                            )}>
+                                {state.isSubscribed ? "⚡ Unlimited" : `🪙 ${state.creditPoints ?? 50} Credits`}
                             </span>
                         </div>
                     </div>
@@ -120,6 +125,9 @@ export default function UserSidebar({ isMobileOpen, setMobileOpen }) {
                     <div className="flex flex-col items-center gap-2 py-2">
                         <span className="text-xs font-bold text-[#17a6e2]">{state.points}P</span>
                         <span className="text-xs font-bold text-[#00a2a6]">{state.warriorPoints}W</span>
+                        <span className="text-xs font-black text-amber-400" title={state.isSubscribed ? "Unlimited Credits" : `${state.creditPoints ?? 50} Credits`}>
+                            {state.isSubscribed ? "∞" : `${state.creditPoints ?? 50}C`}
+                        </span>
                         <span className="text-xs font-bold text-cyan-400">{state.dailyStreak}🔥</span>
                     </div>
                 )}

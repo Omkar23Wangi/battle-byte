@@ -2,15 +2,17 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Flame, Play, Lock, CheckCircle2, User, Trophy, Clock, Brain, ArrowRight, RotateCcw, Volume2, Code, HelpCircle, Star, Sparkles, Lightbulb, Loader2 } from "lucide-react";
+import { Flame, Play, Lock, CheckCircle2, User, Trophy, Clock, Brain, ArrowRight, RotateCcw, Volume2, Code, HelpCircle, Star, Sparkles, Lightbulb, Loader2, XCircle, ShieldAlert } from "lucide-react";
 import { getDashboardCategories, getCategoryLevelsState, getLevelDetails, completeLevel } from "@/actions/user";
 import { useUserDashboard } from "@/context/UserDashboardContext";
 import { useAction } from "@/hooks/useAction";
 import { useLoading } from "@/context/LoadingContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
 
 export default function SoloBattleHome() {
+    const router = useRouter();
     const { refresh } = useUserDashboard();
     const { startLoading, stopLoading } = useLoading();
     const [categories, setCategories] = useState([]);
@@ -103,6 +105,12 @@ export default function SoloBattleHome() {
 
     const [handleStartLevel, isStartingLevel] = useAction(async (lvl) => {
         const details = await getLevelDetails(lvl.id);
+        if (details?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        refresh();
         setActiveLevel(lvl);
         setGameQuestions(details.questions || []);
         setCurrentQIndex(0);
@@ -146,23 +154,29 @@ export default function SoloBattleHome() {
             clearInterval(timerRef.current);
 
             const totalQ = gameQuestions.length || 3;
+            const isPerfect = newCorrectCount === totalQ;
             const maxP = activeLevel?.xpReward || xpReward || 5;
-            const finalPointsEarned = totalQ > 0 ? Math.min(maxP, Math.ceil((newCorrectCount / totalQ) * maxP)) : 0;
+            // Only award points if ALL answers are correct
+            const finalPointsEarned = isPerfect ? maxP : 0;
 
             setEarnedPoints(finalPointsEarned);
             setGameState("result");
 
-            // Save progress to database
+            // Save progress to database — outcome is "win" ONLY when all correct
             completeLevel(activeLevel.id, selectedCat.id, {
                 score: finalPointsEarned,
                 correctAnswers: newCorrectCount,
                 totalQuestions: totalQ,
                 timeSpent: (activeLevel.timeLimitSeconds || 300) - timer,
-                outcome: newCorrectCount > 0 ? "win" : "loss",
+                outcome: isPerfect ? "win" : "loss",
             })
                 .then(() => {
-                    toast.success("Progress saved! XP and points updated.");
-                    // Refresh levels so Level 2 (and beyond) unlock in the UI
+                    if (isPerfect) {
+                        toast.success("Perfect score! Next level unlocked!");
+                    } else {
+                        toast.info("Level not passed. Answer all questions correctly to unlock the next level.");
+                    }
+                    // Refresh levels so the UI reflects the new unlock state
                     getCategoryLevelsState(selectedCat.id)
                         .then((res) => setLevels(res.levels || []))
                         .catch(() => { });
@@ -393,33 +407,50 @@ export default function SoloBattleHome() {
             </AnimatePresence>
 
             <AnimatePresence>
-                {gameState === "result" && (
+                {gameState === "result" && (() => {
+                    const isPerfect = correctAnswers === gameQuestions.length;
+                    return (
                     <div className="fixed inset-0 z-50 bg-[#05080e] flex items-center justify-center px-4">
                         <motion.div
                             initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
                             className="max-w-md w-full glass-premium rounded-3xl border border-white/10 p-8 text-center space-y-6 shadow-2xl relative overflow-hidden"
                         >
-                            <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-cyan-500 to-indigo-500" />
+                            <div className={`absolute top-0 inset-x-0 h-1.5 bg-linear-to-r ${isPerfect ? 'from-cyan-500 to-emerald-500' : 'from-red-500 to-orange-500'}`} />
 
-                            <div className="w-20 h-20 bg-cyan-500/10 border border-cyan-500/20 rounded-full flex items-center justify-center mx-auto">
-                                <Sparkles className="w-10 h-10 text-cyan-400 " />
+                            <div className={`w-20 h-20 ${isPerfect ? 'bg-cyan-500/10 border-cyan-500/20' : 'bg-red-500/10 border-red-500/20'} border rounded-full flex items-center justify-center mx-auto`}>
+                                {isPerfect
+                                    ? <Sparkles className="w-10 h-10 text-cyan-400" />
+                                    : <ShieldAlert className="w-10 h-10 text-red-400" />}
                             </div>
 
                             <div>
-                                <h2 className="text-2xl font-black text-white">Level Completed!</h2>
-                                <p className="text-xs text-gray-400 mt-1">Excellent performance in the Solo Battle quest.</p>
+                                <h2 className="text-2xl font-black text-white">
+                                    {isPerfect ? "Level Passed!" : "Level Failed"}
+                                </h2>
+                                <p className="text-xs text-gray-400 mt-1">
+                                    {isPerfect
+                                        ? "Perfect score! Next level unlocked."
+                                        : "You must answer ALL questions correctly to unlock the next level. Try again!"}
+                                </p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="glass p-3 rounded-2xl border border-white/5">
+                                <div className={`glass p-3 rounded-2xl border ${isPerfect ? 'border-emerald-500/20' : 'border-red-500/20'}`}>
                                     <div className="text-xs text-gray-500">Correct Answers</div>
-                                    <div className="font-extrabold text-lg text-emerald-400 mt-0.5">{correctAnswers} / {gameQuestions.length}</div>
+                                    <div className={`font-extrabold text-lg mt-0.5 ${isPerfect ? 'text-emerald-400' : 'text-red-400'}`}>{correctAnswers} / {gameQuestions.length}</div>
                                 </div>
                                 <div className="glass p-3 rounded-2xl border border-white/5">
                                     <div className="text-xs text-gray-500">Points Gained</div>
-                                    <div className="font-extrabold text-lg text-cyan-400 mt-0.5">+{earnedPoints} P</div>
+                                    <div className={`font-extrabold text-lg mt-0.5 ${isPerfect ? 'text-cyan-400' : 'text-gray-500'}`}>+{earnedPoints} P</div>
                                 </div>
                             </div>
+
+                            {!isPerfect && (
+                                <div className="flex items-center gap-2 bg-red-500/5 border border-red-500/10 rounded-2xl p-3">
+                                    <XCircle className="w-4 h-4 text-red-400 shrink-0" />
+                                    <p className="text-xs text-red-300/80 text-left">Answer all {gameQuestions.length} questions correctly to proceed. Keep practicing!</p>
+                                </div>
+                            )}
 
                             <div className="text-left space-y-3 max-h-36 overflow-y-auto border-y border-white/5 py-4 scrollbar-thin scrollbar-thumb-cyan-900/50">
                                 <h4 className="text-[10px] uppercase font-bold text-gray-500 tracking-wider">Solution Logs</h4>
@@ -434,16 +465,22 @@ export default function SoloBattleHome() {
                             <div className="flex gap-3 pt-2">
                                 <button
                                     onClick={handleRetry}
-                                    className="flex-1 py-3 bg-white/5 hover:bg-white/10 rounded-2xl text-xs font-bold text-white border border-white/5 transition-all flex items-center justify-center gap-1.5"
+                                    className={`py-3 rounded-2xl text-xs font-bold text-white border transition-all flex items-center justify-center gap-1.5 ${
+                                        isPerfect
+                                            ? 'flex-1 bg-white/5 hover:bg-white/10 border-white/5'
+                                            : 'flex-1 bg-orange-600 hover:bg-orange-500 border-orange-500/50'
+                                    }`}
                                 >
                                     <RotateCcw className="w-4 h-4" /> Retry Level
                                 </button>
-                                <button
-                                    onClick={handleNextLevel}
-                                    className="flex-1 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-2xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5"
-                                >
-                                    Next Level <ArrowRight className="w-4 h-4" />
-                                </button>
+                                {isPerfect && (
+                                    <button
+                                        onClick={handleNextLevel}
+                                        className="flex-1 py-3 bg-cyan-600 hover:bg-cyan-500 text-white rounded-2xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5"
+                                    >
+                                        Next Level <ArrowRight className="w-4 h-4" />
+                                    </button>
+                                )}
                             </div>
 
                             <button
@@ -455,7 +492,8 @@ export default function SoloBattleHome() {
 
                         </motion.div>
                     </div>
-                )}
+                    );
+                })()}
             </AnimatePresence>
 
         </div>

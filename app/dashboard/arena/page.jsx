@@ -49,6 +49,7 @@ import { sendArenaInvitationsAction } from "@/actions/multiplayer";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 import { useLoading } from "@/context/LoadingContext";
+import { useRouter } from "next/navigation";
 
 function GoldConfetti() {
     const [particles, setParticles] = useState([]);
@@ -98,6 +99,7 @@ function GoldConfetti() {
 }
 
 export default function ArenaPage() {
+    const router = useRouter();
     const { refresh } = useUserDashboard();
     const { startLoading, stopLoading } = useLoading();
     // Navigation & Lists
@@ -340,7 +342,12 @@ export default function ArenaPage() {
             isFriendly: false,
             questions: arena.questions,
         });
-        if (res.success) {
+        if (res?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        if (res?.success) {
             setRoomId(res.roomId);
             toast.success("Arena room ready — waiting for opponents!");
         }
@@ -358,7 +365,12 @@ export default function ArenaPage() {
             isFriendly: true,
             questions: arena.questions,
         });
-        if (res.success) {
+        if (res?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        if (res?.success) {
             setQrRoomId(res.roomId);
             setRoomId(res.roomId);
             setFriendlyChallengeStep("qr");
@@ -398,7 +410,12 @@ export default function ArenaPage() {
             isFriendly: true,
             questions: arena.questions,
         });
-        if (res.success) {
+        if (res?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        if (res?.success) {
             await sendArenaInvitationsAction(res.roomId, selectedFriends);
             setRoomId(res.roomId);
             closeArenaPickModal();
@@ -567,7 +584,12 @@ export default function ArenaPage() {
     const [handleHostBattle, isHosting] = useAction(async () => {
         setShowHostModal(false);
         const res = await startMatchmakingAction(hostConfig);
-        if (res.success) {
+        if (res?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        if (res?.success) {
             setRoomId(res.roomId);
             toast.success("Matchmaking Battle Room Created! Waiting for competitors...");
         }
@@ -575,7 +597,12 @@ export default function ArenaPage() {
 
     const [handleJoinRoom, isJoiningRoom] = useAction(async (targetRoomId) => {
         const res = await joinRoomAction(targetRoomId);
-        if (res.success) {
+        if (res?.redirectToPayment) {
+            toast.error("Insufficient credit points! Redirecting to payment section...");
+            router.push("/dashboard/payments");
+            return;
+        }
+        if (res?.success) {
             setRoomId(targetRoomId);
             toast.info("Entering Arena Room...");
         }

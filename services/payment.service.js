@@ -49,10 +49,19 @@ export const PaymentService = {
       throw new Error("Invalid Razorpay payment signature verification failed");
     }
 
+    const p = (planId || "").toLowerCase();
+    let durationDays = 15;
+    if (p.includes("advanced") || p.includes("premium") || p.includes("299") || p.includes("6")) {
+      durationDays = 60;
+    } else if (p.includes("pro") || p.includes("199") || p.includes("4")) {
+      durationDays = 30;
+    } else {
+      durationDays = 15;
+    }
+
     const quotaAmount = PLAN_QUOTAS[planId] || 0;
     const purchaseDate = new Date();
-    const expiryDate = new Date();
-    expiryDate.setMonth(expiryDate.getMonth() + 1); // 30-day plan interval
+    const expiryDate = new Date(purchaseDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
 
     const invoiceNumber = `INV-${Date.now().toString().slice(-8).toUpperCase()}`;
 

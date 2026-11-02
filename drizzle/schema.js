@@ -8,6 +8,8 @@ export const users = pgTable("users", {
   role: varchar("role", { length: 50 }).default("user").notNull(), 
   currentPlan: varchar("current_plan", { length: 50 }).default("free").notNull(),
   battleQuota: integer("battle_quota").default(0).notNull(),
+  creditPoints: integer("credit_points").default(50).notNull(),
+  lastCreditRefillAt: timestamp("last_credit_refill_at").defaultNow(),
   planExpiryDate: timestamp("plan_expiry_date"),
   purchaseDate: timestamp("purchase_date"),
   emailNotifications: boolean("email_notifications").default(true).notNull(),

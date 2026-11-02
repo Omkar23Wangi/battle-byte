@@ -1,10 +1,12 @@
 "use server";
 
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth, currentUser, clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { schema } from "@/lib/db";
 import { eq, and, asc, desc, sql, count, inArray } from "drizzle-orm";
 import { cache } from "react";
+import { deductBattleCredits, isSubscriptionActive, checkAndRefillDailyCredits } from "@/services/credit.service";
+import { CREDIT_COSTS } from "@/constants";
 
 function getDifficulty(levelNumber) {
   if (levelNumber <= 33) return "easy";
@@ -625,11 +627,12 @@ export const requireUser = cache(async function requireUser() {
       // Create missing profile/settings in parallel (rare edge case)
       const bootstrapOps = [];
       if (!profile) {
+        const emailName = user.email ? user.email.split("@")[0] : "user";
         bootstrapOps.push(
           db.insert(schema.profiles).values({
             userId: user.id,
-            username: `warrior_${user.clerkId.slice(-6)}`,
-            displayName: "Warrior",
+            username: emailName,
+            displayName: emailName,
             avatarUrl: "",
           }).catch(() => null)
         );
@@ -641,6 +644,9 @@ export const requireUser = cache(async function requireUser() {
       }
       if (bootstrapOps.length > 0) await Promise.all(bootstrapOps);
 
+      // Check and refill daily credit points if midnight has passed
+      user = await checkAndRefillDailyCredits(user);
+
       return user;
     }
 
@@ -649,7 +655,8 @@ export const requireUser = cache(async function requireUser() {
     if (!clerkUser) throw new Error("User not found in Clerk");
 
     const primaryEmail = clerkUser.emailAddresses.find(e => e.id === clerkUser.primaryEmailAddressId)?.emailAddress;
-    const displayName = clerkUser.fullName || clerkUser.firstName || `Warrior #${clerkId.slice(-4)}`;
+    const emailName = primaryEmail ? primaryEmail.split("@")[0] : "user";
+    const displayName = clerkUser.fullName || clerkUser.firstName || emailName;
     const avatarUrl = clerkUser.imageUrl || clerkUser.profileImageUrl || "";
 
     // Insert new user
@@ -657,6 +664,7 @@ export const requireUser = cache(async function requireUser() {
       clerkId,
       email: primaryEmail || `${clerkId}@clerk.user`,
       role: "user",
+      creditPoints: 50,
     }).returning();
     user = inserted;
 
@@ -664,7 +672,7 @@ export const requireUser = cache(async function requireUser() {
     await Promise.all([
       db.insert(schema.profiles).values({
         userId: user.id,
-        username: clerkUser.username || `warrior_${user.clerkId.slice(-6)}`,
+        username: clerkUser.username || emailName,
         displayName,
         avatarUrl,
       }).catch(() => null),
@@ -707,7 +715,8 @@ export async function getUserDashboardState() {
     const streak = streakRow || { currentStreak: 0, maxStreak: 0 };
 
     // dbUser is already available from requireUser (same object)
-    const dbUser = user;
+    let dbUser = user;
+    dbUser = await checkAndRefillDailyCredits(dbUser);
 
     let totalPurchasedGenerations = 0;
     let activePlanFromPayments = "Free";
@@ -742,14 +751,15 @@ export async function getUserDashboardState() {
       remainingQuota = Math.max(0, totalPurchasedGenerations - generatedCount);
     }
 
-    // Use users.currentPlan if available, otherwise fall back to payments calculation
+    const isSubscribed = await isSubscriptionActive(dbUser);
+    const creditPoints = dbUser?.creditPoints ?? 50;
+
+    // Use users.currentPlan if available and active, otherwise Free
     let activePlan;
     if (isAdmin) {
       activePlan = "Admin";
-    } else if (dbUser?.currentPlan && dbUser.currentPlan.toLowerCase() !== "free") {
+    } else if (isSubscribed) {
       activePlan = dbUser.currentPlan;
-    } else if (activePlanFromPayments !== "Free") {
-      activePlan = activePlanFromPayments;
     } else {
       activePlan = "Free";
     }
@@ -781,6 +791,9 @@ export async function getUserDashboardState() {
       generatedCount,
       remainingQuota,
       activePlan,
+      creditPoints,
+      isSubscribed,
+      planExpiryDate: dbUser?.planExpiryDate ? new Date(dbUser.planExpiryDate).toISOString() : null,
     };
   } catch (error) {
     throw error;
@@ -864,7 +877,16 @@ function rotateCategoryQuestions(categoryQuestionJoinRows, levelNumber, question
 
 // Fetch a single level and its battle details / questions
 export async function getLevelDetails(levelId) {
-  await requireUser();
+  const user = await requireUser();
+
+  // Deduct 5 credit points for starting/retrying a solo battle (unlimited if subscribed)
+  const creditResult = await deductBattleCredits(user.id, CREDIT_COSTS.SOLO_BATTLE, "Solo Battle");
+  if (!creditResult.success && creditResult.redirectToPayment) {
+    return {
+      redirectToPayment: true,
+      message: creditResult.message,
+    };
+  }
 
   const lvl = await db.query.levels.findFirst({
     where: eq(schema.levels.id, levelId),
@@ -1042,7 +1064,10 @@ export async function completeLevel(levelId, categoryId, stats = {}) {
   const totalQ = typeof totalQuestions === "number" && totalQuestions > 0 ? totalQuestions : 3;
   const correctQ = typeof correctAnswers === "number" ? correctAnswers : (typeof score === "number" ? Math.round((score / maxPoints) * totalQ) : totalQ);
 
-  const pointsGained = totalQ > 0 ? Math.min(maxPoints, Math.ceil((correctQ / totalQ) * maxPoints)) : 0;
+  // Only award points if ALL answers are correct (perfect score)
+  const isPerfect = correctQ === totalQ;
+  const pointsGained = isPerfect ? maxPoints : 0;
+  const finalOutcome = isPerfect ? "win" : "loss";
 
   // 1. Log attempt
   const [att] = await db.insert(schema.battleAttempts).values({
@@ -1050,7 +1075,7 @@ export async function completeLevel(levelId, categoryId, stats = {}) {
     battleId: levelId,
     attemptType: "solo",
     pointsGained,
-    outcome: outcome || (correctQ > 0 ? "win" : "loss"),
+    outcome: finalOutcome,
     status: "completed",
   }).returning();
 
@@ -1062,10 +1087,10 @@ export async function completeLevel(levelId, categoryId, stats = {}) {
     timeSpentSeconds: timeSpent || 60,
     xpGained: pointsGained,
     wpsGained: 0,
-    outcome: outcome || (correctQ > 0 ? "win" : "loss"),
+    outcome: finalOutcome,
   });
 
-  // 3. Update Progress (increment level only if user completes their current level)
+  // 3. Update Progress — only advance level number if ALL answers correct
   const progress = await db.query.userProgress.findFirst({
     where: and(eq(schema.userProgress.userId, user.id), eq(schema.userProgress.categoryId, categoryId)),
   });
@@ -1074,12 +1099,13 @@ export async function completeLevel(levelId, categoryId, stats = {}) {
     await db.insert(schema.userProgress).values({
       userId: user.id,
       categoryId,
-      currentLevelNumber: lvl.levelNumber + 1,
+      currentLevelNumber: isPerfect ? lvl.levelNumber + 1 : lvl.levelNumber,
       totalPoints: pointsGained,
       totalWarriorPoints: 0,
     });
   } else {
-    const nextLvlNum = lvl.levelNumber === progress.currentLevelNumber
+    // Only advance if perfect AND this is the user's current level (no skipping)
+    const nextLvlNum = (isPerfect && lvl.levelNumber === progress.currentLevelNumber)
       ? progress.currentLevelNumber + 1
       : progress.currentLevelNumber;
 
@@ -1355,5 +1381,43 @@ export async function updateAvatarAction(avatarUrl) {
     return { success: true };
   } catch (err) {
     throw new Error("Failed to update avatar");
+  }
+}
+
+export async function deleteAccountAction() {
+  try {
+    const { userId: clerkId } = await auth();
+    if (!clerkId) throw new Error("Unauthorized");
+
+    const user = await db.query.users.findFirst({
+      where: eq(schema.users.clerkId, clerkId),
+    });
+
+    if (user) {
+      // Clear references that may not have cascade delete
+      await db.update(schema.arenaBattles)
+        .set({ winnerId: null })
+        .where(eq(schema.arenaBattles.winnerId, user.id));
+
+      await db.update(schema.arenaBattles)
+        .set({ createdById: null })
+        .where(eq(schema.arenaBattles.createdById, user.id));
+
+      // Delete the user from database (cascades to user_progress, profiles, user_settings, etc.)
+      await db.delete(schema.users).where(eq(schema.users.id, user.id));
+    }
+
+    // Delete user from Clerk
+    try {
+      const client = await clerkClient();
+      await client.users.deleteUser(clerkId);
+    } catch (clerkErr) {
+      console.error("Clerk user deletion error:", clerkErr?.message || clerkErr);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error in deleteAccountAction:", error);
+    throw new Error(error.message || "Failed to delete account");
   }
 }

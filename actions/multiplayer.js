@@ -15,6 +15,8 @@ import {
   getPlayerQuestionStartMs,
   getPlayerCurrentIndex,
 } from "@/lib/multiplayer-utils";
+import { deductBattleCredits, refundBattleCredits } from "@/services/credit.service";
+import { CREDIT_COSTS } from "@/constants";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -382,6 +384,16 @@ export async function startMatchmakingAction(data) {
     }
   }
 
+  // Deduct 20 credit points for starting multiplayer live arena (or unlimited if subscribed)
+  const creditResult = await deductBattleCredits(user.id, CREDIT_COSTS.ARENA_BATTLE, "Multiplayer Live Arena");
+  if (!creditResult.success && creditResult.redirectToPayment) {
+    return {
+      success: false,
+      redirectToPayment: true,
+      message: creditResult.message,
+    };
+  }
+
   const tplKey = templateKey(title, categoryName, difficulty);
   let templateQuestions = Array.isArray(clientQuestions) ? clientQuestions : [];
   let questionCount = templateQuestions.length || 5;
@@ -539,6 +551,16 @@ export async function joinRoomAction(roomId) {
   }
 
   // 4. Join player room
+  // Deduct 20 credit points for joining multiplayer live arena (or unlimited if subscribed)
+  const creditResult = await deductBattleCredits(user.id, CREDIT_COSTS.ARENA_BATTLE, "Multiplayer Live Arena");
+  if (!creditResult.success && creditResult.redirectToPayment) {
+    return {
+      success: false,
+      redirectToPayment: true,
+      message: creditResult.message,
+    };
+  }
+
   const profile = await db.query.profiles.findFirst({
     where: eq(schema.profiles.userId, user.id),
   });
@@ -596,6 +618,15 @@ export async function cancelRoomAction(roomId) {
     throw new Error("Only the room host can cancel development.");
   }
 
+  // Refund credits to all players in the waiting room
+  const waitingPlayers = await db
+    .select()
+    .from(schema.multiplayerPlayers)
+    .where(eq(schema.multiplayerPlayers.roomId, roomId));
+  for (const wp of waitingPlayers) {
+    await refundBattleCredits(wp.userId, CREDIT_COSTS.ARENA_BATTLE);
+  }
+
   await db
     .update(schema.multiplayerRooms)
     .set({
@@ -638,6 +669,9 @@ export async function leaveRoomAction(roomId) {
 
   // Case 1: Host leaves a waiting/countdown room → cancel the entire room
   if (isHost && isWaitingState) {
+    for (const p of allPlayers) {
+      await refundBattleCredits(p.userId, CREDIT_COSTS.ARENA_BATTLE);
+    }
     await db
       .update(schema.multiplayerRooms)
       .set({
@@ -662,6 +696,7 @@ export async function leaveRoomAction(roomId) {
 
   // Case 3: Non-host player leaves a waiting/countdown room → just remove them
   // This opens up their slot so other players can join
+  await refundBattleCredits(user.id, CREDIT_COSTS.ARENA_BATTLE);
   await db
     .delete(schema.multiplayerPlayers)
     .where(eq(schema.multiplayerPlayers.id, myPlayer.id));

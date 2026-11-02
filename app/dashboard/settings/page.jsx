@@ -3,9 +3,10 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Settings, User, Upload, Bell, Trash2, Loader2, Save, AlertTriangle } from "lucide-react";
-import { updateUsernameAction, getNotificationPrefsAction, updateNotificationPrefsAction, updateAvatarAction } from "@/actions/user";
+import { updateUsernameAction, getNotificationPrefsAction, updateNotificationPrefsAction, updateAvatarAction, deleteAccountAction } from "@/actions/user";
 import { useUser } from "@/hooks/useUser";
-import { useUser as useClerkUser } from "@clerk/nextjs";
+import { useUser as useClerkUser, useClerk } from "@clerk/nextjs";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { useRef } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,9 @@ export default function SettingsPage() {
     });
     const [savingPrefs, setSavingPrefs] = useState(false);
     const [deleteConfirm, setDeleteConfirm] = useState("");
+    const { signOut } = useClerk();
+    const [deletingAccount, setDeletingAccount] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
 
     useEffect(() => {
         loadPrefs();
@@ -129,6 +133,29 @@ export default function SettingsPage() {
         } finally {
             setUploadingAvatar(false);
             if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        if (deleteConfirm !== "DELETE MY ACCOUNT") {
+            toast.error('Please type "DELETE MY ACCOUNT" to confirm.');
+            return;
+        }
+
+        setDeletingAccount(true);
+        try {
+            await deleteAccountAction();
+            toast.success("Your account has been deleted successfully.");
+            setShowDeleteModal(false);
+            if (signOut) {
+                await signOut({ redirectUrl: "/" });
+            } else {
+                window.location.href = "/";
+            }
+        } catch (err) {
+            toast.error(err.message || "Failed to delete account");
+            setDeletingAccount(false);
+            setShowDeleteModal(false);
         }
     };
 
@@ -244,18 +271,32 @@ export default function SettingsPage() {
                                 <h3 className="font-bold text-red-300 mb-1">Delete Account</h3>
                                 <p className="text-xs text-gray-300 mb-4">This will permanently delete your account, battle history, progress, and all data. This cannot be undone.</p>
                                 <div className="mb-3">
-                                    <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-1.5">Type <span className="text-red-400">DELETE MY ACCOUNT</span> to confirm</label>
+                                    <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 block mb-1.5">Type <span className="text-red-400 font-mono">DELETE MY ACCOUNT</span> to confirm</label>
                                     <input value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)}
-                                        className="w-full border-red-500/30 focus:border-red-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none"
+                                        disabled={deletingAccount}
+                                        className="w-full border border-red-500/30 focus:border-red-500 rounded-xl px-4 py-2.5 text-sm text-white bg-black/40 outline-none transition-colors"
                                         placeholder="DELETE MY ACCOUNT" />
                                 </div>
                                 <button
-                                    disabled={deleteConfirm !== "DELETE MY ACCOUNT"}
-                                    onClick={() => toast.error("Account deletion requires admin approval. Please contact support.")}
-                                    className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg">
-                                    <Trash2 className="w-4 h-4" />Delete Account Permanently
+                                    disabled={deleteConfirm !== "DELETE MY ACCOUNT" || deletingAccount}
+                                    onClick={() => setShowDeleteModal(true)}
+                                    className="px-5 py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-sm font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg shadow-red-950/40 cursor-pointer">
+                                    {deletingAccount ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                                    {deletingAccount ? "Deleting Account..." : "Delete Account Permanently"}
                                 </button>
                             </div>
+
+                            <ConfirmDialog
+                                open={showDeleteModal}
+                                onClose={() => !deletingAccount && setShowDeleteModal(false)}
+                                onConfirm={handleDeleteAccount}
+                                title="Delete Your Account Permanently?"
+                                description="Are you sure you want to proceed? All your rankings, battle statistics, XP, and credits will be lost forever. This action cannot be reversed."
+                                confirmLabel="Yes, Delete My Account"
+                                cancelLabel="Cancel"
+                                danger={true}
+                                loading={deletingAccount}
+                            />
                         </motion.div>
                     )}
                 </div>

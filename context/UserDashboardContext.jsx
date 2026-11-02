@@ -14,6 +14,8 @@ export function UserDashboardProvider({ children }) {
     dailyStreak: 0,
     activePlan: "Free",
     remainingQuota: 0,
+    creditPoints: 50,
+    isSubscribed: false,
     loading: true,
   });
 

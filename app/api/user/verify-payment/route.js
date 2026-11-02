@@ -28,24 +28,34 @@ export async function POST(req) {
       return NextResponse.json({ error: "Invalid payment signature" }, { status: 400 });
     }
 
-    // Determine additions based on planId
+    // Determine plan settings based on planId
     let additions = 0;
-    let planName = "Custom Plan";
-    if (planId.toLowerCase().includes("advanced") || planId.toLowerCase().includes("6")) {
+    let planName = "Basic Plan";
+    let durationDays = 15;
+
+    const p = (planId || "").toLowerCase();
+    if (p.includes("advanced") || p.includes("premium") || p.includes("299") || p.includes("6")) {
       additions = 6;
-      planName = "Advanced Plan";
-    } else if (planId.toLowerCase().includes("pro") || planId.toLowerCase().includes("4")) {
+      planName = "Premium Plan";
+      durationDays = 60; // 2 months unlimited
+    } else if (p.includes("pro") || p.includes("199") || p.includes("4")) {
       additions = 4;
       planName = "Pro Plan";
+      durationDays = 30; // 1 month unlimited
     } else {
       additions = 2; // Basic
       planName = "Basic Plan";
+      durationDays = 15; // 15 days unlimited
     }
 
     const nextQuota = user.battleQuota + additions;
     const invoiceNumber = `INV-${Date.now().toString().slice(-6)}-${user.id.slice(0, 4).toUpperCase()}`;
-    const expiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000); // 1 year
     const now = new Date();
+    const durationMs = durationDays * 24 * 60 * 60 * 1000;
+    const baseTime = (user.planExpiryDate && new Date(user.planExpiryDate) > now)
+      ? new Date(user.planExpiryDate).getTime()
+      : now.getTime();
+    const expiry = new Date(baseTime + durationMs);
 
     // Update payment record to success
     await db.update(schema.payments).set({
@@ -62,7 +72,8 @@ export async function POST(req) {
       currentPlan: planName,
       battleQuota: nextQuota,
       purchaseDate: now,
-      planExpiryDate: expiry
+      planExpiryDate: expiry,
+      updatedAt: now,
     }).where(eq(schema.users.id, user.id));
 
     // Get payment amount for email

@@ -10,9 +10,60 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 const PLANS = [
-    { id: "basic", name: "Basic", price: 99, tokens: 2, icon: Zap, color: "text-blue-400", border: "border-blue-500", bg: "bg-blue-500" },
-    { id: "pro", name: "Pro", price: 199, tokens: 4, icon: Gem, color: "text-cyan-400", border: "border-cyan-500", bg: "bg-cyan-500", popular: true },
-    { id: "advanced", name: "Advanced", price: 299, tokens: 6, icon: CreditCard, color: "text-amber-400", border: "border-amber-500", bg: "bg-amber-500" }
+    {
+        id: "basic",
+        name: "Basic",
+        price: 99,
+        duration: "15 Days",
+        durationDays: 15,
+        icon: Zap,
+        color: "text-blue-400",
+        border: "border-blue-500",
+        bg: "bg-blue-500",
+        features: [
+            "15 Days Unlimited Credits",
+            "Unlimited Solo Battles ",
+            "Unlimited Live Arena ",
+            "Invoice & Receipt Included",
+        ],
+    },
+    {
+        id: "pro",
+        name: "Pro",
+        price: 199,
+        duration: "1 Month ",
+        durationDays: 30,
+        icon: Gem,
+        color: "text-cyan-400",
+        border: "border-cyan-500",
+        bg: "bg-cyan-500",
+        popular: true,
+        features: [
+            "30 Days Unlimited Credits",
+            "Unlimited Solo Battles ",
+            "Unlimited Live Arena ",
+            "Priority Matchmaking",
+            "Invoice & Receipt Included",
+        ],
+    },
+    {
+        id: "advanced",
+        name: "Premium",
+        price: 299,
+        duration: "2 Months",
+        durationDays: 60,
+        icon: CreditCard,
+        color: "text-amber-400",
+        border: "border-amber-500",
+        bg: "bg-amber-500",
+        features: [
+            "60 Days Unlimited Credits",
+            "Unlimited Solo Battles ",
+            "Unlimited Live Arena ",
+            "Exclusive Champion Badge",
+            "Priority Support & Invoicing",
+        ],
+    }
 ];
 
 export default function PaymentsPage() {
@@ -64,7 +115,7 @@ export default function PaymentsPage() {
                 amount: plan.price * 100,
                 currency: "INR",
                 name: "BattleByte Premium",
-                description: `${plan.name} Plan - ${plan.tokens} AI Battles`,
+                description: `${plan.name} Plan - ${plan.duration} Unlimited Credits`,
                 order_id: data.orderId,
                 handler: async function (response) {
                     try {
@@ -82,7 +133,7 @@ export default function PaymentsPage() {
                         const vData = await verifyRes.json();
                         if (!verifyRes.ok) throw new Error(vData.error);
 
-                        toast.success("Payment successful! Quota updated.");
+                        toast.success("Payment successful! Unlimited credits activated.");
                         loadData();
                     } catch (e) {
                         toast.error(e.message || "Payment verification failed");
@@ -123,8 +174,10 @@ export default function PaymentsPage() {
                     </div>
                     <div className="w-px h-8 bg-white/10" />
                     <div>
-                        <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest">Remaining Battles</p>
-                        <p className="font-black text-white">{profile?.remainingQuota || 0}</p>
+                        <p className="text-[10px] uppercase font-bold text-gray-400 tracking-widest">Credit Balance</p>
+                        <p className="font-black text-amber-400">
+                            {profile?.isSubscribed ? "⚡ Unlimited Credits" : `🪙 ${profile?.creditPoints ?? 50} Credits`}
+                        </p>
                     </div>
                 </div>
             </div>
@@ -142,32 +195,29 @@ export default function PaymentsPage() {
                         <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center bg-white/5 border border-white/10 mb-4 text-white")}>
                             <plan.icon className={cn("w-6 h-6", plan.color)} />
                         </div>
-                        <h3 className="text-lg font-black text-white mb-2">{plan.name}</h3>
-                        <div className="flex items-baseline gap-1 mb-4">
+                        <h3 className="text-lg font-black text-white mb-1">{plan.name}</h3>
+                        <div className="flex items-baseline gap-1 mb-1">
                             <span className="text-3xl font-black text-white">₹{plan.price}</span>
-                            <span className="text-sm text-gray-400">/one-time</span>
+                            <span className="text-sm text-gray-400">/{plan.duration}</span>
                         </div>
+                        <p className="text-xs text-amber-300 font-bold mb-4">⚡ Unlimited Credit Points</p>
 
                         <ul className="space-y-3 mb-8">
-                            <li className="flex items-center gap-2 text-sm text-gray-300">
-                                <CheckCircle2 className={cn("w-4 h-4", plan.color)} />
-                                <span className="font-semibold text-white">+{plan.tokens}</span> AI Generated Battles
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-300">
-                                <CheckCircle2 className={cn("w-4 h-4", plan.color)} /> Full Customization
-                            </li>
-                            <li className="flex items-center gap-2 text-sm text-gray-300">
-                                <CheckCircle2 className={cn("w-4 h-4", plan.color)} /> Receipt & Invoice Included
-                            </li>
+                            {plan.features.map((feat, i) => (
+                                <li key={i} className="flex items-center gap-2 text-sm text-gray-300">
+                                    <CheckCircle2 className={cn("w-4 h-4 shrink-0", plan.color)} />
+                                    <span>{feat}</span>
+                                </li>
+                            ))}
                         </ul>
 
                         <button
                             onClick={() => handlePurchase(plan)}
                             disabled={processingId !== null}
-                            className={cn("w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-white",
+                            className={cn("w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 text-white cursor-pointer",
                                 plan.popular ? "bg-cyan-600 hover:bg-cyan-500 shadow-lg shadow-cyan-500/25" : "bg-white/5 hover:bg-white/10 border border-white/10"
                             )}>
-                            {processingId === plan.id ? <Loader2 className="w-5 h-5 animate-spin" /> : "Purchase Quota"}
+                            {processingId === plan.id ? <Loader2 className="w-5 h-5 animate-spin" /> : `Subscribe`}
                         </button>
                     </div>
                 ))}

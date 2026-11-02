@@ -13,9 +13,10 @@ export const UserService = {
     if (!clerkUser) throw new Error("User not found in Clerk");
 
     const primaryEmail = clerkUser.emailAddresses.find(e => e.id === clerkUser.primaryEmailAddressId)?.emailAddress || email;
-    const displayName = clerkUser.fullName || clerkUser.firstName || `Warrior #${clerkId.slice(-4)}`;
+    const emailName = primaryEmail ? primaryEmail.split("@")[0] : "user";
+    const displayName = clerkUser.fullName || clerkUser.firstName || emailName;
     const avatarUrl = clerkUser.profileImageUrl || "";
-    const username = clerkUser.username || `warrior_${clerkId.slice(-6)}`;
+    const username = clerkUser.username || emailName;
 
     let user = await UserRepo.findByClerkId(clerkId);
     if (!user) {

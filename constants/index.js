@@ -10,34 +10,68 @@ export const PRICING_PLANS = [
   {
     id: "basic",
     name: "Basic",
-    price: 199,
-    battles: 2,
-    description: "Start generating custom battles.",
-    features: ["2 AI-generated battles", "Full customization", "Invoice included", "Email support"],
+    price: 99,
+    durationDays: 15,
+    description: "15 days of unlimited credit points and battles.",
+    features: [
+      "15 Days Unlimited Credit Points",
+      "Unlimited Solo Battles",
+      "Unlimited Live Arena Battles",
+      "All Categories Unlocked",
+      "Invoice & Receipt Included",
+    ],
     buttonText: "Get Basic",
     popular: false,
   },
   {
     id: "pro",
     name: "Pro",
-    price: 399,
-    battles: 4,
-    description: "For serious battle warriors.",
-    features: ["4 AI-generated battles", "Full customization", "Invoice included", "Priority support", "Leaderboard boost"],
+    price: 199,
+    durationDays: 30,
+    description: "1 month of unlimited credit points and battles.",
+    features: [
+      "1 Month (30 Days) Unlimited Credits",
+      "Unlimited Solo Battles",
+      "Unlimited Live Arena Battles",
+      "Priority Matchmaking",
+      "Leaderboard Boost",
+      "Invoice & Receipt Included",
+    ],
     buttonText: "Get Pro",
     popular: true,
   },
   {
     id: "advanced",
-    name: "Advanced",
-    price: 599,
-    battles: 6,
-    description: "Maximum power for champions.",
-    features: ["6 AI-generated battles", "Full customization", "Invoice included", "Priority support", "Exclusive badge", "Early access"],
-    buttonText: "Get Advanced",
+    name: "Premium",
+    price: 299,
+    durationDays: 60,
+    description: "2 months of unlimited credit points and battles.",
+    features: [
+      "2 Months (60 Days) Unlimited Credits",
+      "Unlimited Solo Battles",
+      "Unlimited Live Arena Battles",
+      "Exclusive Champion Badge",
+      "Priority Matchmaking & Support",
+      "Invoice & Receipt Included",
+    ],
+    buttonText: "Get Premium",
     popular: false,
   },
 ];
+
+export const CREDIT_COSTS = {
+  SOLO_BATTLE: 5,
+  ARENA_BATTLE: 20,
+  DEFAULT_USER_CREDITS: 50,
+};
+
+export const SUBSCRIPTION_DURATIONS = {
+  basic: 15,
+  pro: 30,
+  advanced: 60,
+  premium: 60,
+};
+
 
 export const ACHIEVEMENTS = [
   { slug: "first-battle", title: "First Blood", description: "Complete your first solo battle", icon: "Sword", category: "battle", threshold: 1, xpReward: 50 },

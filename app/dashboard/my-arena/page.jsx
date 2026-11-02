@@ -190,6 +190,11 @@ export default function MyArenaPremiumPage() {
                 isFriendly: false,
                 questions: arena.questions,
             });
+            if (res?.redirectToPayment) {
+                toast.error("Insufficient credit points! Redirecting to payment section...");
+                router.push("/dashboard/payments");
+                return;
+            }
             if (res.success) {
                 toast.success("Arena room ready — waiting for opponents!");
                 router.push("/dashboard/arena");
@@ -214,6 +219,11 @@ export default function MyArenaPremiumPage() {
                 isFriendly: true,
                 questions: arena.questions,
             });
+            if (res?.redirectToPayment) {
+                toast.error("Insufficient credit points! Redirecting to payment section...");
+                router.push("/dashboard/payments");
+                return;
+            }
             if (res.success) {
                 setQrRoomId(res.roomId);
                 setFriendlyChallengeStep("qr");
@@ -264,6 +274,11 @@ export default function MyArenaPremiumPage() {
                 isFriendly: true,
                 questions: arena.questions,
             });
+            if (res?.redirectToPayment) {
+                toast.error("Insufficient credit points! Redirecting to payment section...");
+                router.push("/dashboard/payments");
+                return;
+            }
             if (res.success) {
                 await sendArenaInvitationsAction(res.roomId, selectedFriends);
                 closeArenaPickModal();
@@ -308,6 +323,11 @@ export default function MyArenaPremiumPage() {
                 closeQrScanner();
                 try {
                     const res = await joinRoomAction(scannedRoomId);
+                    if (res?.redirectToPayment) {
+                        toast.error("Insufficient credit points! Redirecting to payment section...");
+                        router.push("/dashboard/payments");
+                        return;
+                    }
                     if (res.success) {
                         toast.info("Entering Arena Room...");
                         router.push("/dashboard/arena");

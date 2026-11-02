@@ -1,6 +1,6 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { schema } from "@/lib/db";
 import { eq, count, sql, desc, and, like, or, ilike, inArray } from "drizzle-orm";
@@ -127,6 +127,21 @@ export async function updateUserRole(userId, role) {
 
 export async function deleteUser(userId) {
   await requireAdmin();
+  const targetUser = await db.query.users.findFirst({
+    where: eq(schema.users.id, userId),
+  });
+
+  if (targetUser?.clerkId) {
+    try {
+      const client = await clerkClient();
+      await client.users.deleteUser(targetUser.clerkId);
+    } catch (err) {
+      console.error("Failed to delete user from Clerk:", err);
+    }
+  }
+
+  await db.update(schema.arenaBattles).set({ winnerId: null }).where(eq(schema.arenaBattles.winnerId, userId));
+  await db.update(schema.arenaBattles).set({ createdById: null }).where(eq(schema.arenaBattles.createdById, userId));
   await db.delete(schema.users).where(eq(schema.users.id, userId));
   return { success: true };
 }

@@ -17,8 +17,8 @@ export const UserRepo = {
     return { user, profile };
   },
 
-  async create({ clerkId, email, role = "user" }) {
-    const [user] = await db.insert(schema.users).values({ clerkId, email, role }).returning();
+  async create({ clerkId, email, role = "user", creditPoints = 50 }) {
+    const [user] = await db.insert(schema.users).values({ clerkId, email, role, creditPoints }).returning();
     return user;
   },
 
